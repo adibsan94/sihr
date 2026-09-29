@@ -41,3 +41,11 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+pubspec.lock
+*.cc
+/android/app/.cxx
+/linux
+/linux
+/linux/flutter
+/windows
+/macos
