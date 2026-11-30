@@ -11,11 +11,17 @@ import 'package:url_launcher/url_launcher.dart';
 class WidgetMenuUtama extends StatelessWidget {
   const WidgetMenuUtama({super.key});
 
-  void cekcv() async {
+  Future<void> cekcv(BuildContext context) async {
     SharedPreferences pref = await SharedPreferences.getInstance();
     var idPegawai = pref.getString("id_pegawai");
-    if (!await launchUrl(Uri.parse("https://hris.rsuumc.com/pegawai/$idPegawai"))) {
-      throw Exception('Could not launch "https://hris.rsuumc.com/pegawai/$idPegawai"');
+    var token = pref.getString("token");
+    final uri = Uri.parse("https://hris.rsuumc.com/pegawai/$idPegawai?token=$token");
+    if (!await launchUrl(uri, mode: LaunchMode.inAppBrowserView)) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Tidak dapat membuka halaman CV.")),
+        );
+      }
     }
   }
 
@@ -253,7 +259,7 @@ class WidgetMenuUtama extends StatelessWidget {
               ),
               InkWell(
                 onTap: () {
-                  Navigator.pushNamed(context, cvScreen);
+                  cekcv(context);
                 },
                 child: Container(
                   child: Column(
