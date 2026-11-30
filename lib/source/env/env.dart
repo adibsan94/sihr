@@ -11,7 +11,6 @@ const url = "https://api.hris.rsuumc.com";
 const url2 = "https://api-v3.hris.rsuumc.com";
 // const url2 = "https://api-v2.rsuumc.com";
 var tanggal = DateFormat('yyyy-MM-dd').format(DateTime.now());
-PermissionStatus? storagePermission;
 PermissionStatus? locationPermission;
 PermissionStatus? cameraPermission;
 

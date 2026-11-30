@@ -15,6 +15,10 @@ class JenisAbsenCubit extends Cubit<JenisAbsenState> {
   void getJenisAbsensi(context) {
     emit(JenisAbsenLoading());
     repository!.getJenisAbsensi(context).then((value) {
+      if (value == null) {
+        emit(JenisAbsenFailed(statusCode: 0, json: const {'message': 'Gagal memuat tipe absen'}));
+        return;
+      }
       var json = value.data;
       var statusCode = value.statusCode;
       print(json);
@@ -23,6 +27,8 @@ class JenisAbsenCubit extends Cubit<JenisAbsenState> {
       } else {
         emit(JenisAbsenFailed(statusCode: statusCode, json: json));
       }
+    }).catchError((e) {
+      emit(JenisAbsenFailed(statusCode: 0, json: {'message': e.toString()}));
     });
   }
 }

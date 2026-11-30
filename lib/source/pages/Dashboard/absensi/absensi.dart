@@ -51,8 +51,11 @@ class _AbsensiScreenState extends State<AbsensiScreen> {
   void initState() {
     super.initState();
     BlocProvider.of<MarkerLocationCubit>(context).getCurrentLocation();
+    final jenisCubit = BlocProvider.of<JenisAbsenCubit>(context);
+    if (jenisCubit.state is! JenisAbsenLoaded) {
+      jenisCubit.getJenisAbsensi(context);
+    }
     mapController = MapController();
-
   }
 
   @override
@@ -80,9 +83,10 @@ class _AbsensiScreenState extends State<AbsensiScreen> {
             if (statusCode == 403) {
               MyDialog.dialogAlert(context, "This user does not have access.");
             } else if (statusCode == 400) {
-              MyDialog.dialogAlert(context, data['message']);
+              MyDialog.dialogAlert(context, data['message'] ?? "Terjadi kesalahan.");
             } else {
-              MyDialog.dialogAlert(context, data['errors']);
+              final msg = (data is Map ? (data['message'] ?? data['errors']) : null) ?? "Terjadi kesalahan (kode $statusCode).";
+              MyDialog.dialogAlert(context, msg);
             }
           }
           if (state is PostAbsensiLoaded) {
@@ -103,10 +107,31 @@ class _AbsensiScreenState extends State<AbsensiScreen> {
             }
             if (state is MarkerLocationFailed) {
               return Center(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [Text(state.message)],
+                child: Padding(
+                  padding: const EdgeInsets.all(24.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.location_off, size: 56, color: Colors.red),
+                      const SizedBox(height: 12),
+                      Text(state.message, textAlign: TextAlign.center),
+                      const SizedBox(height: 16),
+                      if (state.isMock != true)
+                        ElevatedButton(
+                          onPressed: () async {
+                            await Geolocator.openLocationSettings();
+                          },
+                          child: const Text("Aktifkan Lokasi"),
+                        ),
+                      TextButton(
+                        onPressed: () {
+                          BlocProvider.of<MarkerLocationCubit>(context).getCurrentLocation();
+                        },
+                        child: const Text("Coba Lagi"),
+                      ),
+                    ],
+                  ),
                 ),
               );
             }
@@ -234,23 +259,39 @@ class _AbsensiScreenState extends State<AbsensiScreen> {
                                     BlocBuilder<JenisAbsenCubit, JenisAbsenState>(
                                       builder: (context, state) {
                                         if (state is JenisAbsenLoading) {
-                                          return Container();
+                                          return const Padding(
+                                            padding: EdgeInsets.symmetric(vertical: 12),
+                                            child: CupertinoActivityIndicator(),
+                                          );
                                         }
                                         if (state is JenisAbsenFailed) {
-                                          return Container();
+                                          return TextButton(
+                                            onPressed: () {
+                                              BlocProvider.of<JenisAbsenCubit>(context).getJenisAbsensi(context);
+                                            },
+                                            child: const Text("Muat ulang"),
+                                          );
                                         }
                                         if (state is JenisAbsenLoaded == false) {
-                                          return Container();
+                                          return const Padding(
+                                            padding: EdgeInsets.symmetric(vertical: 12),
+                                            child: CupertinoActivityIndicator(),
+                                          );
                                         }
-                                        var data = (state as JenisAbsenLoaded).model!;
-                                        return DropdownButton(
-                                            value: tipeScan,
-                                            items: data.data!.map((e) {
-                                              return DropdownMenuItem(value: e.id!, child: Text(e.namaAbsen!));
+                                        var items = (state as JenisAbsenLoaded).model?.data ?? [];
+                                        if (items.isEmpty) {
+                                          return const Text("Data kosong");
+                                        }
+                                        final validValue = items.any((e) => e.id == tipeScan) ? tipeScan : items.first.id!;
+                                        return DropdownButton<int>(
+                                            value: validValue,
+                                            items: items.map((e) {
+                                              return DropdownMenuItem<int>(value: e.id!, child: Text(e.namaAbsen!));
                                             }).toList(),
                                             onChanged: (value) {
+                                              if (value == null) return;
                                               setState(() {
-                                                tipeScan = value!;
+                                                tipeScan = value;
                                               });
                                             });
                                         // return PopupMenuButton(

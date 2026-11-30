@@ -16,6 +16,21 @@ class PostAbsensiCubit extends Cubit<PostAbsensiState> {
   PostAbsensiCubit({this.repository}) : super(PostAbsensiInitial());
 
   void postAbsensi(XFile? foto, lat, long, keterangan, tipeScan, context) async {
+    final isLocationEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!isLocationEnabled) {
+      MyDialog.dialogAlert(context, "Lokasi (GPS) tidak aktif. Mohon aktifkan lokasi terlebih dahulu.");
+      return;
+    }
+
+    var permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+    }
+    if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
+      MyDialog.dialogAlert(context, "Izin lokasi diperlukan untuk melakukan absensi.");
+      return;
+    }
+
     SharedPreferences pref = await SharedPreferences.getInstance();
     var idPegawai = pref.getString("id_pegawai");
     var idShift = pref.getString("idShift");
@@ -37,7 +52,15 @@ class PostAbsensiCubit extends Cubit<PostAbsensiState> {
     // -6.803123267471703, 108.61565805428894
     // num distanceInMeters = Geolocator.distanceBetween(lat, long, -7.002724, 107.572764);
     EasyLoading.show();
-    await Geolocator.getCurrentPosition().then((location) async {
+    late Position location;
+    try {
+      location = await Geolocator.getCurrentPosition();
+    } catch (e) {
+      EasyLoading.dismiss();
+      MyDialog.dialogAlert(context, "Gagal mendapatkan lokasi. Pastikan GPS aktif dan coba lagi.");
+      return;
+    }
+    if (true) {
       print("isMock : ${location.isMocked}");
       // print(placemarks[0]);
       if (location.isMocked == true) {
@@ -142,6 +165,6 @@ class PostAbsensiCubit extends Cubit<PostAbsensiState> {
           });
         }
       }
-    });
+    }
   }
 }

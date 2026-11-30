@@ -27,34 +27,63 @@ class MarkerLocationCubit extends Cubit<MarkerLocationState> {
     // print("mockLocation: $isMockLocation");
     // print("safeDevice: $isSafeDevice");
     // Test if location services are enabled.
+    emit(MarkerLocationLoading());
+
     serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled!) {
       return Future.error('Location services are disabled.');
+      // emit(MarkerLocationFailed(isMock: false, message: "Lokasi (GPS) tidak aktif. Mohon aktifkan lokasi terlebih dahulu."));
+      // return;
     }
 
     permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
       if (permission == LocationPermission.denied) {
-        return Future.error('Location permissions are denied');
+        emit(MarkerLocationFailed(
+            isMock: false,
+            message:
+                "Izin lokasi ditolak. Mohon izinkan akses lokasi untuk melakukan absensi."));
+        return;
       }
     }
 
     if (permission == LocationPermission.deniedForever) {
-      return Future.error('Location permissions are permanently denied, we cannot request permissions.');
+      emit(MarkerLocationFailed(
+          isMock: false,
+          message:
+              "Izin lokasi ditolak permanen. Aktifkan izin lokasi di Pengaturan aplikasi."));
+      return;
     }
-    emit(MarkerLocationLoading());
 
-    await Geolocator.getCurrentPosition().then((location) async {
+    try {
+      final location = await Geolocator.getCurrentPosition();
       print("isMock : ${location.isMocked}");
-      List<Placemark> placemarks = await placemarkFromCoordinates(location.latitude, location.longitude);
-      // print(placemarks[0]);
       if (location.isMocked == true) {
-        emit(MarkerLocationFailed(isMock: true, message: "Maaf, fake gps terdeteksi"));
-      } else {
-        emit(MarkerLocationLoaded(latitude: location.latitude, longitude: location.longitude, myPlacement: placemarks));
+        emit(MarkerLocationFailed(
+            isMock: true, message: "Maaf, fake gps terdeteksi"));
+        return;
       }
-    });
+
+      List<Placemark> placemarks = [const Placemark(street: "-", name: "-")];
+      try {
+        final result = await placemarkFromCoordinates(
+            location.latitude, location.longitude);
+        if (result.isNotEmpty) {
+          placemarks = result;
+        }
+      } catch (_) {}
+
+      emit(MarkerLocationLoaded(
+          latitude: location.latitude,
+          longitude: location.longitude,
+          myPlacement: placemarks));
+    } catch (e) {
+      emit(MarkerLocationFailed(
+          isMock: false,
+          message:
+              "Gagal mendapatkan lokasi. Pastikan GPS aktif dan coba lagi."));
+    }
     // serviceEnabled = await location.serviceEnabled();
     // if (!serviceEnabled!) {
     //   serviceEnabled = await location.requestService();

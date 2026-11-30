@@ -35,32 +35,45 @@ class _SlipGajiScreenState extends State<SlipGajiScreen> {
   }
 
   void downloadSlipGaji(data) async {
-    // Directory? targetPath = await getApplicationDocumentsDirectory();
-    Directory? targetPath = Directory('/storage/emulated/0/Download');
-    var targetFileName = "SlipGaji-${data.pegawai.nama}-$nameMonth $year";
+    final tempDir = await getTemporaryDirectory();
+    final targetFileName = "SlipGaji-${data.pegawai.nama}-$nameMonth $year";
 
-    bool granted = await requestStoragePermission();
     const snackBars = SnackBar(content: Text('Loading...'));
     ScaffoldMessenger.of(context).showSnackBar(snackBars);
-    if (!granted) {
-      // Tampilkan notifikasi atau dialog
-      print("Akses penyimpanan diperlukan untuk menyimpan file PDF.");
-      MyDialog.dialogAlert(context, "Akses penyimpanan diperlukan untuk menyimpan file PDF.");
-      return;
-    }
+
     String base64Logo = await assetImageToBase64('assets/images/copy.png');
     String base64LogoIcon = await assetImageToBase64('assets/images/logoapk.png');
     final generatedPdfFile = await HtmlToPdf.convertFromHtmlContent(
       htmlContent: SlipGaji.htmlSlipGaji(data, nameMonth, year, base64Logo, base64LogoIcon),
       printPdfConfiguration: PrintPdfConfiguration(
-        // targetDirectory: targetPath!.path,
-        targetDirectory: targetPath!.path,
+        targetDirectory: tempDir.path,
         targetName: targetFileName,
         printSize: PrintSize.A4,
         printOrientation: PrintOrientation.Portrait,
       ),
     );
-    print(generatedPdfFile.path);
+
+    final pdfBytes = await generatedPdfFile.readAsBytes();
+    final savedPath = await FilePicker.platform.saveFile(
+      dialogTitle: 'Simpan Slip Gaji',
+      fileName: '$targetFileName.pdf',
+      type: FileType.custom,
+      allowedExtensions: ['pdf'],
+      bytes: pdfBytes,
+    );
+
+    if (await generatedPdfFile.exists()) {
+      await generatedPdfFile.delete();
+    }
+
+    if (!mounted) return;
+    if (savedPath == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Download Slip Gaji dibatalkan')),
+      );
+      return;
+    }
+
     const snackBar = SnackBar(content: Text('Success download Slip Gaji'));
     ScaffoldMessenger.of(context).showSnackBar(snackBar);
   }

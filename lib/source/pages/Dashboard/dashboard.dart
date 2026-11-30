@@ -22,12 +22,16 @@ class _DashboardScreenState extends State<DashboardScreen> with TickerProviderSt
       body: widgets.elementAt(selectedIndex),
       floatingActionButton: FloatingActionButton(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(60)),
-        onPressed: () {
-          if (storagePermission!.isGranted || locationPermission!.isGranted || cameraPermission!.isGranted) {
-            Navigator.pushNamed(context, absensiScreen);
-          } else {
-            BlocProvider.of<CheckPermissionCubit>(context).checkPermissionGranted(context);
+        onPressed: () async {
+          final granted = await BlocProvider.of<CheckPermissionCubit>(context).checkPermissionGranted(context);
+          if (!mounted || !granted) return;
+          final isLocationEnabled = await Geolocator.isLocationServiceEnabled();
+          if (!mounted) return;
+          if (!isLocationEnabled) {
+            MyDialog.dialogAlert(context, "Lokasi (GPS) tidak aktif. Mohon aktifkan lokasi terlebih dahulu.");
+            return;
           }
+          Navigator.pushNamed(context, absensiScreen);
         },
         child: const Icon(FontAwesomeIcons.fingerprint, color: Colors.white),
       ),
