@@ -31,6 +31,23 @@ const merah = Color(0XFFA91D3A);
 const biru = Color(0XFF125B9A);
 const amber = Color(0XFFFAB12F);
 
+// Synergy HR UI palette (Green Identity)
+const synergyBg = Color(0xFFF7FBF8);
+const synergyPurple = Color(0xFF00712D);
+const synergyPurpleLight = Color(0xFFEAF7EF);
+const synergyPurpleLight2 = Color(0xFFD6EFE0);
+const synergyBorder = Color(0xFFE2EDE6);
+const synergyTextPrimary = Color(0xFF111827);
+const synergyTextMuted = Color(0xFF6B7280);
+const synergyEmerald = Color(0xFF10B981);
+const synergyEmeraldBg = Color(0xFFE8F8F0);
+const synergyAmber = Color(0xFFF59E0B);
+const synergyAmberBg = Color(0xFFFEF5E6);
+const synergyRed = Color(0xFFEF4444);
+const synergyBlue = Color(0xFF3B82F6);
+const synergyBlueBg = Color(0xFFEAF4FE);
+const synergyLavenderBg = Color(0xFFE8F6EE);
+
 // data edit log book
 var tanggalLogbook, namalog, keteranganlog, idlogbook;
 var tanggalLogbookPerawat, jumlahLogBookPerawat, idLogbookPerawat, mlogbook, valuejenislogbook, valueketerangan, valuestatus;

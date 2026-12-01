@@ -142,22 +142,76 @@ class _DataAbsensiScreenState extends State<DataAbsensiScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: synergyBg,
       appBar: AppBar(
-        title: const Text("Data Absensi", style: TextStyle(fontFamily: 'JakartaSansMedium')),
-        actions: [IconButton(onPressed: filterTanggal, icon: const Icon(FontAwesomeIcons.filter))],
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.white,
+        elevation: 0,
+        title: const Text(
+          "Data Absensi",
+          style: TextStyle(
+            fontFamily: 'JakartaSansBold',
+            fontSize: 18,
+            color: synergyTextPrimary,
+          ),
+        ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: InkWell(
+              onTap: filterTanggal,
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: synergyPurpleLight,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(FontAwesomeIcons.filter, size: 16, color: synergyPurple),
+              ),
+            ),
+          ),
+        ],
       ),
       body: BlocBuilder<GetAbsensiCubit, GetAbsensiState>(
         builder: (context, state) {
           if (state is GetAbsensiInitial) {
-            return const Center(
-              child: Text("Klik icon Filter untuk melihat Absensi"),
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 64,
+                      height: 64,
+                      decoration: const BoxDecoration(
+                        color: synergyPurpleLight,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.filter_alt_outlined, size: 30, color: synergyPurple),
+                    ),
+                    const SizedBox(height: 14),
+                    const Text(
+                      "Klik icon Filter untuk melihat Absensi",
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontFamily: 'JakartaSansMedium',
+                        fontSize: 14,
+                        color: synergyTextMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             );
           }
           if (state is GetAbsensiLoading) {
             return Padding(
-              padding: const EdgeInsets.only(left: 24.0, right: 24.0, top: 12),
+              padding: const EdgeInsets.only(left: 16.0, right: 16.0, top: 12),
               child: Column(
-                children: [SizedBox(height: 120, child: Skeleton.skeleton1())],
+                children: [SizedBox(height: 140, child: Skeleton.skeleton1())],
               ),
             );
           }
@@ -177,155 +231,214 @@ class _DataAbsensiScreenState extends State<DataAbsensiScreen> {
           var idPegawai = (state).idPegawai;
           List datafilter = data!.data!.where((e) => e.idPegawai == idPegawai).toList().reversed.toList();
           if (datafilter.isEmpty) {
-            return const Center(child: Text("Data Kosong"));
+            return const Center(
+              child: Text(
+                "Data Kosong",
+                style: TextStyle(fontFamily: 'JakartaSansMedium', color: synergyTextMuted),
+              ),
+            );
           }
-          return Container(
-            padding: const EdgeInsets.all(12),
-            child: RefreshIndicator(
-              onRefresh: () async {
-                await Future.delayed(const Duration(seconds: 1));
-                // BlocProvider.of<GetAbsensiCubit>(context).getAbsensi(context);
-                BlocProvider.of<GetAbsensiCubit>(context).getAbsensi(context, controllerTanggalAwal.text, controllerTanggalAkhir.text);
-              },
-              child: ListView.builder(
-                  itemCount: datafilter.length,
-                  itemBuilder: (BuildContext context, int index) {
-                    var a = datafilter[index];
+          return RefreshIndicator(
+            color: synergyPurple,
+            onRefresh: () async {
+              await Future.delayed(const Duration(seconds: 1));
+              BlocProvider.of<GetAbsensiCubit>(context).getAbsensi(context, controllerTanggalAwal.text, controllerTanggalAkhir.text);
+            },
+            child: ListView.builder(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+              itemCount: datafilter.length,
+              itemBuilder: (BuildContext context, int index) {
+                var a = datafilter[index];
+                final isLate = a.terlambat != 0;
+                final isOnTime = a.status == 0 && a.terlambat == 0;
+                final jamMasuk = (a.waktuMasuk != null && a.waktuMasuk!.isNotEmpty) ? a.waktuMasuk! : "-";
+                final jamPulang = (a.waktuKeluar != null && a.waktuKeluar!.isNotEmpty) ? a.waktuKeluar! : "Belum Pulang";
 
-                    return Container(
-                      margin: const EdgeInsets.only(top: 10),
-                      decoration: BoxDecoration(color: hijauDark, borderRadius: BorderRadius.circular(12)),
-                      child: Container(
-                        margin: const EdgeInsets.only(left: 12),
-                        padding: const EdgeInsets.only(left: 12, right: 12, top: 10, bottom: 10),
-                        decoration: const BoxDecoration(
-                          color: whiteCustom2,
-                          borderRadius: BorderRadius.only(topRight: Radius.circular(12), bottomRight: Radius.circular(12)),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(children: [
-                              // if (a.)
-                              Image.asset("assets/images/male.png"),
-                              const SizedBox(width: 6),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(a.namaPegawai!, style: const TextStyle(fontFamily: 'MontserratSemiBold', fontSize: 13)),
-                                ],
-                              )
-                            ]),
-                            const SizedBox(height: 6),
-                            Table(
-                              border: TableBorder.all(style: BorderStyle.none),
-                              columnWidths: const <int, TableColumnWidth>{
-                                0: FixedColumnWidth(100),
-                                1: FixedColumnWidth(15),
-                              },
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: synergyBorder),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF111126).withOpacity(0.05),
+                        blurRadius: 18,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Row(
                               children: [
-                                TableRow(
-                                  children: [
-                                    const Text('Departemen', style: TextStyle(fontFamily: 'JakartaSansSemiBold')),
-                                    const Text(':', style: TextStyle(fontFamily: 'JakartaSansSemiBold')),
-                                    Text("${a.departement!}", style: const TextStyle(fontFamily: 'JakartaSansMedium')),
-                                  ],
+                                Container(
+                                  width: 38,
+                                  height: 38,
+                                  decoration: const BoxDecoration(
+                                    color: synergyPurpleLight,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: ClipOval(
+                                    child: Image.asset("assets/images/male.png", fit: BoxFit.cover),
+                                  ),
                                 ),
-                                const TableRow(
-                                  children: [SizedBox(height: 4), SizedBox(height: 4), SizedBox(height: 4)],
-                                ),
-                                TableRow(
-                                  children: [
-                                    const Text('Jabatan', style: TextStyle(fontFamily: 'JakartaSansSemiBold')),
-                                    const Text(':', style: TextStyle(fontFamily: 'JakartaSansSemiBold')),
-                                    Text("${a.jabatan!}", style: const TextStyle(fontFamily: 'JakartaSansMedium')),
-                                  ],
-                                ),
-                                const TableRow(
-                                  children: [SizedBox(height: 4), SizedBox(height: 4), SizedBox(height: 4)],
-                                ),
-                                TableRow(
-                                  children: [
-                                    const Text('Jam Masuk', style: TextStyle(fontFamily: 'JakartaSansSemiBold')),
-                                    const Text(':', style: TextStyle(fontFamily: 'JakartaSansSemiBold')),
-                                    if (a.waktuMasuk!.isNotEmpty) AutoSizeText(a.waktuMasuk!, style: const TextStyle(fontFamily: 'JakartaSansMedium')),
-                                    if (a.waktuMasuk!.isEmpty) const AutoSizeText("", style: TextStyle(fontFamily: 'JakartaSansMedium')),
-                                  ],
-                                ),
-                                const TableRow(
-                                  children: [SizedBox(height: 4), SizedBox(height: 4), SizedBox(height: 4)],
-                                ),
-                                TableRow(
-                                  children: [
-                                    const Text('Jam Pulang', style: TextStyle(fontFamily: 'JakartaSansSemiBold')),
-                                    const Text(':', style: TextStyle(fontFamily: 'JakartaSansSemiBold')),
-                                    if (a.waktuKeluar!.isNotEmpty) AutoSizeText(a.waktuKeluar!, style: const TextStyle(fontFamily: 'JakartaSansMedium')),
-                                    if (a.waktuKeluar!.isEmpty) const AutoSizeText("Belum Pulang", style: TextStyle(fontFamily: 'JakartaSansMedium')),
-                                  ],
-                                ),
-                                const TableRow(
-                                  children: [SizedBox(height: 4), SizedBox(height: 4), SizedBox(height: 4)],
-                                ),
-                                TableRow(
-                                  children: [
-                                    const Text('Tgl Masuk', style: TextStyle(fontFamily: 'JakartaSansSemiBold')),
-                                    const Text(':', style: TextStyle(fontFamily: 'JakartaSansSemiBold')),
-                                    if (a.tanggal! != null) Text(formatDate(a.tanggal!), style: const TextStyle(fontFamily: 'JakartaSansMedium')),
-                                  ],
-                                ),
-                                const TableRow(
-                                  children: [SizedBox(height: 4), SizedBox(height: 4), SizedBox(height: 4)],
-                                ),
-                                TableRow(
-                                  children: [
-                                    const Text('Jenis', style: TextStyle(fontFamily: 'JakartaSansSemiBold')),
-                                    const Text(':', style: TextStyle(fontFamily: 'JakartaSansSemiBold')),
-                                    Text(a.shift!, style: const TextStyle(fontFamily: 'JakartaSansMedium')),
-                                  ],
-                                ),
-                                const TableRow(
-                                  children: [SizedBox(height: 4), SizedBox(height: 4), SizedBox(height: 4)],
-                                ),
-                                if (a.status == 0 && a.terlambat == 0)
-                                  TableRow(
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      const Text('Status', style: TextStyle(fontFamily: 'JakartaSansSemiBold')),
-                                      const Text(':', style: TextStyle(fontFamily: 'JakartaSansSemiBold')),
-                                      Text("Tepat Waktu", style: TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 12, color: Colors.blue[600])),
-                                      //  Text(a.status.toString(), style: TextStyle(fontFamily: 'JakartaSansSemiBold')),
-                                      // if (a.status == 1)
-                                      //   Text("Terlambat", style: TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 12, color: Colors.red[600])),
+                                      Text(
+                                        a.namaPegawai ?? '',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontFamily: 'JakartaSansBold',
+                                          fontSize: 14,
+                                          color: synergyTextPrimary,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        a.tanggal != null ? formatDate(a.tanggal!) : '-',
+                                        style: const TextStyle(
+                                          fontFamily: 'JakartaSansMedium',
+                                          fontSize: 11.5,
+                                          color: synergyTextMuted,
+                                        ),
+                                      ),
                                     ],
                                   ),
-                                if (a.terlambat != 0)
-                                  TableRow(
-                                    children: [
-                                      const Text('Status', style: TextStyle(fontFamily: 'JakartaSansSemiBold')),
-                                      const Text(':', style: TextStyle(fontFamily: 'JakartaSansSemiBold')),
-                                      // Text("Tepat Waktu", style: TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 12, color: Colors.blue[600])),
-                                      Text("Terlambat", style: TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 12, color: Colors.red[600])),
-                                      //  Text(a.status.toString(), style: TextStyle(fontFamily: 'JakartaSansSemiBold')),
-                                      // if (a.status == 1)
-                                    ],
-                                  ),
+                                ),
                               ],
                             ),
-
-                            const SizedBox(height: 8),
-                            InkWell(
-                                onTap: () {
-                                  showFoto(a.fotoUrl!);
-                                },
-                                child: const Text("Lihat Foto",
-                                    style: TextStyle(fontFamily: 'JakartaSansMedium', color: Colors.blue, decoration: TextDecoration.underline))),
-                            const SizedBox(height: 8),
-                            // AutoSizeText(a.keterangan!, maxLines: 2, style: TextStyle(fontFamily: 'MontserratMedium', fontSize: 14)),
-                            // const SizedBox(height: 12),
+                          ),
+                          if (isOnTime || isLate)
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                              decoration: BoxDecoration(
+                                color: isLate ? synergyRed.withOpacity(0.10) : synergyEmeraldBg,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Text(
+                                isLate ? "Terlambat" : "Tepat Waktu",
+                                style: TextStyle(
+                                  fontFamily: 'JakartaSansBold',
+                                  fontSize: 11,
+                                  color: isLate ? synergyRed : synergyEmerald,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: synergyBg,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    "JAM MASUK",
+                                    style: TextStyle(
+                                      fontFamily: 'JakartaSansSemiBold',
+                                      fontSize: 10,
+                                      letterSpacing: 0.6,
+                                      color: synergyTextMuted,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  AutoSizeText(
+                                    jamMasuk,
+                                    maxLines: 1,
+                                    style: const TextStyle(
+                                      fontFamily: 'JakartaSansBold',
+                                      fontSize: 14,
+                                      color: synergyTextPrimary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Container(width: 1, height: 28, color: synergyBorder),
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.only(left: 12),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      "JAM KELUAR",
+                                      style: TextStyle(
+                                        fontFamily: 'JakartaSansSemiBold',
+                                        fontSize: 10,
+                                        letterSpacing: 0.6,
+                                        color: synergyTextMuted,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 3),
+                                    AutoSizeText(
+                                      jamPulang,
+                                      maxLines: 1,
+                                      style: const TextStyle(
+                                        fontFamily: 'JakartaSansBold',
+                                        fontSize: 14,
+                                        color: synergyTextPrimary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
                           ],
                         ),
                       ),
-                    );
-                  }),
+                      const SizedBox(height: 10),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              "${a.jabatan ?? ''} · ${a.shift ?? ''}",
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontFamily: 'JakartaSansMedium',
+                                fontSize: 12,
+                                color: synergyTextMuted,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          InkWell(
+                            onTap: () => showFoto(a.fotoUrl!),
+                            child: const Text(
+                              "Lihat Foto",
+                              style: TextStyle(
+                                fontFamily: 'JakartaSansSemiBold',
+                                fontSize: 12,
+                                color: synergyPurple,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                );
+              },
             ),
           );
         },

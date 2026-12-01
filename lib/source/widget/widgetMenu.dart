@@ -30,276 +30,149 @@ class WidgetMenuUtama extends StatelessWidget {
     return BlocBuilder<GetPegawaiCubit, GetPegawaiState>(
       builder: (context, state) {
         if (state is GetPegawaiLoading) {
-          return Padding(padding: const EdgeInsets.only(left: 12, right: 12), child: Skeleton.skeleton1(height: 200));
+          return Skeleton.skeleton1(height: 200);
         }
-        if (state is GetPegawaiFailed) {
-          return Container();
+        if (state is GetPegawaiFailed || state is GetPegawaiLoaded == false) {
+          return const SizedBox.shrink();
         }
-        if (state is GetPegawaiLoaded == false) {
-          return Container();
-        }
-        var data = (state as GetPegawaiLoaded).model;
-        return Padding(
-          padding: const EdgeInsets.only(left: 20.0, right: 20.0),
-          child: GridView.count(
+
+        final items = <_MenuItemData>[
+          _MenuItemData(
+            title: 'Izin',
+            assetPath: 'assets/images/izin.png',
+            tileColor: synergyLavenderBg,
+            onTap: () => Navigator.pushNamed(context, izinScreen),
+          ),
+          _MenuItemData(
+            title: 'Lembur',
+            assetPath: 'assets/images/visit.png',
+            tileColor: synergyEmeraldBg,
+            onTap: () => Navigator.pushNamed(context, lemburScreen),
+          ),
+          _MenuItemData(
+            title: 'Cuti',
+            assetPath: 'assets/images/cuti.png',
+            tileColor: synergyAmberBg,
+            onTap: () => Navigator.pushNamed(context, cutiScreen),
+          ),
+          _MenuItemData(
+            title: 'Profile',
+            assetPath: 'assets/images/male.png',
+            tileColor: synergyBlueBg,
+            onTap: () => Navigator.pushNamed(context, profileScreen),
+          ),
+          _MenuItemData(
+            title: 'Berita',
+            assetPath: 'assets/images/News.png',
+            tileColor: synergyLavenderBg,
+            onTap: () => Navigator.pushNamed(context, newsScreen),
+          ),
+          _MenuItemData(
+            title: 'Pelatihan',
+            assetPath: 'assets/images/Training.png',
+            tileColor: synergyEmeraldBg,
+            onTap: () => Navigator.pushNamed(context, pelatihanScreen),
+          ),
+          _MenuItemData(
+            title: 'Log Book',
+            assetPath: 'assets/images/GoodNotes.png',
+            tileColor: synergyAmberBg,
+            onTap: () => Navigator.pushNamed(context, logbookPerawatScreen),
+          ),
+          _MenuItemData(
+            title: 'Slip Gaji',
+            assetPath: 'assets/images/Money.png',
+            tileColor: synergyBlueBg,
+            onTap: () => Navigator.pushNamed(context, slipgajiScreen),
+          ),
+          _MenuItemData(
+            title: 'CV Saya',
+            assetPath: 'assets/images/CV.png',
+            tileColor: synergyLavenderBg,
+            onTap: () => cekcv(context),
+          ),
+          _MenuItemData(
+            title: 'Approval',
+            assetPath: 'assets/images/CheckFile.png',
+            tileColor: synergyEmeraldBg,
+            onTap: () => Navigator.pushNamed(context, approvalScreen),
+          ),
+        ];
+
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: synergyBorder),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF111126).withOpacity(0.05),
+                blurRadius: 20,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            crossAxisSpacing: 10,
-            mainAxisSpacing: 10,
-            crossAxisCount: 3,
-            childAspectRatio: 1.0,
-            children: [
-              // InkWell(
-              //   onTap: () {
-              //      Navigator.pushNamed(context, absensiScreen);
-              //   },
-              //   child: Container(
-              //     child: Column(
-              //       mainAxisAlignment: MainAxisAlignment.center,
-              //       children: [
-              //         Container(
-              //             padding: const EdgeInsets.all(12),
-              //             decoration:
-              //                 BoxDecoration(color: whiteCustom2, borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.grey.withOpacity(0.5))),
-              //             child: Image.asset("assets/images/checkin.png")),
-              //         SizedBox(height: 6),
-              //         AutoSizeText('Absen', style: TextStyle(fontSize: 14, fontFamily: 'MontserratSemiBold'), maxLines: 1)
-              //       ],
-              //     ),
-              //   ),
-              // ),
-              InkWell(
-                onTap: () {
-                  Navigator.pushNamed(context, izinScreen);
-                },
-                child: Container(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                              color: whiteCustom2, borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.grey.withOpacity(0.5))),
-                          child: Image.asset("assets/images/izin.png")),
-                      const SizedBox(height: 6),
-                      const AutoSizeText('Izin', style: TextStyle(fontSize: 14, fontFamily: 'MontserratSemiBold'), maxLines: 1)
-                    ],
-                  ),
-                ),
-              ),
-              // InkWell(
-              //   onTap: () {},
-              //   child: Container(
-              //     child: Column(
-              //       mainAxisAlignment: MainAxisAlignment.center,
-              //       children: [
-              //         Container(
-              //             padding: const EdgeInsets.all(12),
-              //             decoration:
-              //                 BoxDecoration(color: whiteCustom2, borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.grey.withOpacity(0.5))),
-              //             child: Image.asset("assets/images/visit.png")),
-              //         SizedBox(height: 6),
-              //         AutoSizeText('Visit', style: TextStyle(fontSize: 14, fontFamily: 'MontserratSemiBold'), maxLines: 1)
-              //       ],
-              //     ),
-              //   ),
-              // ),
-              InkWell(
-                onTap: () {
-                  Navigator.pushNamed(context, lemburScreen);
-                },
-                child: Container(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                              color: whiteCustom2, borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.grey.withOpacity(0.5))),
-                          child: Image.asset("assets/images/visit.png")),
-                      const SizedBox(height: 6),
-                      const AutoSizeText('Lembur', style: TextStyle(fontSize: 14, fontFamily: 'MontserratSemiBold'), maxLines: 1)
-                    ],
-                  ),
-                ),
-              ),
-              InkWell(
-                onTap: () {
-                  Navigator.pushNamed(context, cutiScreen);
-                },
-                child: Container(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                              color: whiteCustom2, borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.grey.withOpacity(0.5))),
-                          child: Image.asset("assets/images/cuti.png")),
-                      const SizedBox(height: 6),
-                      const AutoSizeText('Cuti', style: TextStyle(fontSize: 14, fontFamily: 'MontserratSemiBold'), maxLines: 1)
-                    ],
-                  ),
-                ),
-              ),
-              InkWell(
-                onTap: () {
-                  Navigator.pushNamed(context, profileScreen);
-                },
-                child: Container(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                              color: whiteCustom2, borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.grey.withOpacity(0.5))),
-                          child: Image.asset("assets/images/male.png")),
-                      const SizedBox(height: 6),
-                      const AutoSizeText('Profile', style: TextStyle(fontSize: 14, fontFamily: 'MontserratSemiBold'), maxLines: 1)
-                    ],
-                  ),
-                ),
-              ),
-              InkWell(
-                onTap: () {
-                  Navigator.pushNamed(context, newsScreen);
-                },
-                child: Container(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                              color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.grey.withOpacity(0.5))),
-                          child: Image.asset("assets/images/News.png")),
-                      const SizedBox(height: 6),
-                      const AutoSizeText('Berita', style: TextStyle(fontSize: 14, fontFamily: 'MontserratSemiBold'), maxLines: 1)
-                    ],
-                  ),
-                ),
-              ),
-              InkWell(
-                onTap: () {
-                  Navigator.pushNamed(context, pelatihanScreen);
-                },
-                child: Container(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                              color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.grey.withOpacity(0.5))),
-                          child: Image.asset("assets/images/Training.png")),
-                      const SizedBox(height: 6),
-                      const AutoSizeText('Pelatihan', style: TextStyle(fontSize: 14, fontFamily: 'MontserratSemiBold'), maxLines: 1)
-                    ],
-                  ),
-                ),
-              ),
-              // InkWell(
-              //   onTap: () {
-              //     Navigator.pushNamed(context, logbookScreen);
-              //   },
-              //   child: Container(
-              //     child: Column(
-              //       mainAxisAlignment: MainAxisAlignment.center,
-              //       children: [
-              //         Container(
-              //             padding: const EdgeInsets.all(12),
-              //             decoration: BoxDecoration(
-              //                 color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.grey.withOpacity(0.5))),
-              //             child: Image.asset("assets/images/Note.png")),
-              //         const SizedBox(height: 6),
-              //         const AutoSizeText('Log Book', style: TextStyle(fontSize: 14, fontFamily: 'MontserratSemiBold'), maxLines: 1)
-              //       ],
-              //     ),
-              //   ),
-              // ),
-              // if (data!.data!.idJabatan == 21 || data!.data!.idJabatan == 23)
-                InkWell(
-                  onTap: () {
-                    Navigator.pushNamed(context, logbookPerawatScreen);
-                  },
-                  child: Container(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                                color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.grey.withOpacity(0.5))),
-                            child: Image.asset("assets/images/GoodNotes.png")),
-                        const SizedBox(height: 6),
-                        const AutoSizeText('Log Book', style: TextStyle(fontSize: 10, fontFamily: 'MontserratSemiBold'), maxLines: 1)
-                      ],
+            itemCount: items.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 4,
+              crossAxisSpacing: 8,
+              mainAxisSpacing: 14,
+              childAspectRatio: 0.85,
+            ),
+            itemBuilder: (context, index) {
+              final item = items[index];
+              return InkWell(
+                onTap: item.onTap,
+                borderRadius: BorderRadius.circular(14),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      width: 50,
+                      height: 50,
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: item.tileColor,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Image.asset(item.assetPath, fit: BoxFit.contain),
                     ),
-                  ),
-                ),
-              InkWell(
-                onTap: () {
-                  Navigator.pushNamed(context, slipgajiScreen);
-                },
-                child: Container(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                              color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.grey.withOpacity(0.5))),
-                          child: Image.asset("assets/images/Money.png")),
-                      const SizedBox(height: 6),
-                      const AutoSizeText('Slip Gaji', style: TextStyle(fontSize: 14, fontFamily: 'MontserratSemiBold'), maxLines: 1)
-                    ],
-                  ),
-                ),
-              ),
-              InkWell(
-                onTap: () {
-                  cekcv(context);
-                },
-                child: Container(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                              color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.grey.withOpacity(0.5))),
-                          child: Image.asset("assets/images/CV.png")),
-                      const SizedBox(height: 6),
-                      const AutoSizeText('CV Saya', style: TextStyle(fontSize: 14, fontFamily: 'MontserratSemiBold'), maxLines: 1)
-                    ],
-                  ),
-                ),
-              ),
-              // if (data!.data!.idKepalaBagian != 0)
-                InkWell(
-                  onTap: () {
-                    Navigator.pushNamed(context, approvalScreen);
-                  },
-                  child: Container(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                                color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.grey.withOpacity(0.5))),
-                            child: Image.asset("assets/images/CheckFile.png")),
-                        const SizedBox(height: 6),
-                        const AutoSizeText('Approval', style: TextStyle(fontSize: 14, fontFamily: 'MontserratSemiBold'), maxLines: 1)
-                      ],
+                    const SizedBox(height: 6),
+                    AutoSizeText(
+                      item.title,
+                      maxLines: 1,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        fontFamily: 'JakartaSansMedium',
+                        color: synergyTextPrimary,
+                      ),
                     ),
-                  ),
+                  ],
                 ),
-            ],
+              );
+            },
           ),
         );
       },
     );
   }
+}
+
+class _MenuItemData {
+  final String title;
+  final String assetPath;
+  final Color tileColor;
+  final VoidCallback onTap;
+
+  const _MenuItemData({
+    required this.title,
+    required this.assetPath,
+    required this.tileColor,
+    required this.onTap,
+  });
 }
