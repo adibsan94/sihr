@@ -1,7 +1,10 @@
 import 'package:bloc/bloc.dart';
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:location/location.dart' as loc;
 import 'package:permission_handler/permission_handler.dart';
 import 'package:sihr/source/env/env.dart';
+import 'package:sihr/source/widget/customDialog.dart';
 import 'package:sihr/source/widget/widgetCheckPermision.dart';
 
 part 'check_permission_state.dart';
@@ -42,6 +45,38 @@ class CheckPermissionCubit extends Cubit<CheckPermissionState> {
 
     locationPermission = await Permission.location.status;
     cameraPermission = await Permission.camera.status;
+    if (locationPermission!.isGranted) {
+      await _requestLocationServiceSilent();
+    }
     return locationPermission!.isGranted && cameraPermission!.isGranted;
+  }
+
+  Future<bool> _requestLocationServiceSilent() async {
+    bool isEnabled = await Geolocator.isLocationServiceEnabled();
+    if (isEnabled) return true;
+    try {
+      final location = loc.Location();
+      isEnabled = await location.requestService();
+    } catch (_) {
+      isEnabled = await Geolocator.isLocationServiceEnabled();
+    }
+    return isEnabled;
+  }
+
+  Future<bool> ensureLocationServiceEnabled(BuildContext context) async {
+    final isEnabled = await _requestLocationServiceSilent();
+
+    if (isEnabled) return true;
+    if (!context.mounted) return false;
+
+    MyDialog.dialogInfo(
+      context,
+      "Lokasi (GPS) tidak aktif. Aktifkan lokasi terlebih dahulu?",
+      () {},
+      () async {
+        await Geolocator.openLocationSettings();
+      },
+    );
+    return false;
   }
 }

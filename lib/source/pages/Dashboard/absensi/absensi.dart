@@ -32,6 +32,7 @@ class _AbsensiScreenState extends State<AbsensiScreen> {
   XFile? gambar;
   void pickImage() async {
     selectPhoto(source: ImageSource.camera).then((value) {
+      if (value == null || !mounted) return;
       setState(() {
         gambar = value;
         print("gambar: ${gambar!.path}");
@@ -234,16 +235,27 @@ class _AbsensiScreenState extends State<AbsensiScreen> {
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                                 children: [
-                                  const Text("Ambil Foto"),
+                                  Text(gambar != null ? "Ganti Foto" : "Ambil Foto"),
                                   const SizedBox(height: 4),
                                   Row(
                                     children: [
-                                      Container(
-                                        height: 50,
-                                        padding: const EdgeInsets.all(12),
-                                        decoration: BoxDecoration(color: biru, borderRadius: BorderRadius.circular(100)),
-                                        child: const Icon(FontAwesomeIcons.camera, color: Colors.white),
-                                      ),
+                                      if (gambar != null)
+                                        ClipRRect(
+                                          borderRadius: BorderRadius.circular(12),
+                                          child: Image.file(
+                                            File(gambar!.path),
+                                            height: 50,
+                                            width: 50,
+                                            fit: BoxFit.cover,
+                                          ),
+                                        )
+                                      else
+                                        Container(
+                                          height: 50,
+                                          padding: const EdgeInsets.all(12),
+                                          decoration: BoxDecoration(color: biru, borderRadius: BorderRadius.circular(100)),
+                                          child: const Icon(FontAwesomeIcons.camera, color: Colors.white),
+                                        ),
                                       const Icon(Icons.arrow_drop_down_outlined),
                                     ],
                                   )

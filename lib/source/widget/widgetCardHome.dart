@@ -1,7 +1,6 @@
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:intl/intl.dart';
 import 'package:sihr/source/env/env.dart';
 import 'package:sihr/source/env/formatTime.dart';
@@ -11,7 +10,6 @@ import 'package:sihr/source/service/Absensi/cubit/get_absensi_cubit.dart';
 import 'package:sihr/source/service/Absensi/cubit/get_sisa_absen_cubit.dart';
 import 'package:sihr/source/service/CheckPermission/cubit/check_permission_cubit.dart';
 import 'package:sihr/source/service/pegawai/cubit/get_pegawai_cubit.dart';
-import 'package:sihr/source/widget/customDialog.dart';
 import 'package:sihr/source/widget/skeleton.dart';
 
 class WidgetCardHome extends StatelessWidget {
@@ -52,21 +50,11 @@ class WidgetCardHome extends StatelessWidget {
   }
 
   Future<void> _openAbsensi(BuildContext context) async {
-    final granted = await BlocProvider.of<CheckPermissionCubit>(context).checkPermissionGranted(context);
+    final permissionCubit = BlocProvider.of<CheckPermissionCubit>(context);
+    final granted = await permissionCubit.checkPermissionGranted(context);
     if (!context.mounted || !granted) return;
-    final isLocationEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!context.mounted) return;
-    if (!isLocationEnabled) {
-      MyDialog.dialogInfo(
-        context,
-        "Lokasi (GPS) tidak aktif. Aktifkan lokasi terlebih dahulu?",
-        () {},
-        () async {
-          await Geolocator.openLocationSettings();
-        },
-      );
-      return;
-    }
+    final isLocationEnabled = await permissionCubit.ensureLocationServiceEnabled(context);
+    if (!context.mounted || !isLocationEnabled) return;
     Navigator.pushNamed(context, absensiScreen);
   }
 

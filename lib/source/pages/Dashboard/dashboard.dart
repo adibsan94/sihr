@@ -37,21 +37,11 @@ class _DashboardScreenState extends State<DashboardScreen> with TickerProviderSt
           elevation: 0,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(60)),
           onPressed: () async {
-            final granted = await BlocProvider.of<CheckPermissionCubit>(context).checkPermissionGranted(context);
+            final permissionCubit = BlocProvider.of<CheckPermissionCubit>(context);
+            final granted = await permissionCubit.checkPermissionGranted(context);
             if (!mounted || !granted) return;
-            final isLocationEnabled = await Geolocator.isLocationServiceEnabled();
-            if (!mounted) return;
-            if (!isLocationEnabled) {
-              MyDialog.dialogInfo(
-                context,
-                "Lokasi (GPS) tidak aktif. Aktifkan lokasi terlebih dahulu?",
-                () {},
-                () async {
-                  await Geolocator.openLocationSettings();
-                },
-              );
-              return;
-            }
+            final isLocationEnabled = await permissionCubit.ensureLocationServiceEnabled(context);
+            if (!mounted || !isLocationEnabled) return;
             Navigator.pushNamed(context, absensiScreen);
           },
           child: const Icon(FontAwesomeIcons.fingerprint, color: Colors.white),
