@@ -736,11 +736,14 @@ class _ApprovalScreenState extends State<ApprovalScreen> {
           title: const Text('Approval', style: TextStyle(fontFamily: 'JakartaSansMedium', color: whiteCustom2)),
           iconTheme: const IconThemeData(color: whiteCustom2),
         ),
-        body: TabBarView(children: [
-          cutiView(context),
-          lemburView(context),
-          izinView(context),
-        ]),
+        body: SafeArea(
+          top: false,
+          child: TabBarView(children: [
+            cutiView(context),
+            lemburView(context),
+            izinView(context),
+          ]),
+        ),
       ),
     );
   }

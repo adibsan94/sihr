@@ -20,7 +20,9 @@ class _PelatihanScreenState extends State<PelatihanScreen> {
       appBar: AppBar(
         title: const Text("Pelatihan"),
       ),
-      body: BlocBuilder<PelatihanCubit, PelatihanState>(
+      body: SafeArea(
+        top: false,
+        child: BlocBuilder<PelatihanCubit, PelatihanState>(
         builder: (context, state) {
           if (state is PelatihanLoading) {
             return Padding(
@@ -252,6 +254,7 @@ class _PelatihanScreenState extends State<PelatihanScreen> {
             ),
           );
         },
+      ),
       ),
     );
   }

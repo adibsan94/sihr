@@ -71,7 +71,9 @@ void initState() {
             });
           }
         },
-        child: SingleChildScrollView(
+        child: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
           child: Padding(
             padding: const EdgeInsets.only(left: 12, right: 12),
             child: Form(
@@ -131,6 +133,7 @@ void initState() {
               ),
             ),
           ),
+        ),
         ),
       ),
     );

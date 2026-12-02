@@ -25,7 +25,9 @@ class _LogBookPerawatScreenState extends State<LogBookPerawatScreen> {
             Navigator.pushNamed(context, createlogbookPerawatScreen);
           },
           child: const Icon(Icons.add, color: Colors.white)),
-      body: BlocBuilder<GetLogBookPerawatCubit, GetLogBookPerawatState>(
+      body: SafeArea(
+        top: false,
+        child: BlocBuilder<GetLogBookPerawatCubit, GetLogBookPerawatState>(
         builder: (context, state) {
           if (state is GetLogBookPerawatLoading) {
             return Padding(
@@ -233,6 +235,7 @@ class _LogBookPerawatScreenState extends State<LogBookPerawatScreen> {
             ),
           );
         },
+      ),
       ),
     );
   }

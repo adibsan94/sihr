@@ -224,7 +224,9 @@ class _AbsensiScreenState extends State<AbsensiScreen> {
                     // height: 250,
                     width: MediaQuery.of(context).size.width,
                     decoration: const BoxDecoration(color: Colors.white),
-                    child: Column(
+                    child: SafeArea(
+                      top: false,
+                      child: Column(
                       children: [
                         const SizedBox(height: 8),
                         Row(
@@ -392,6 +394,7 @@ class _AbsensiScreenState extends State<AbsensiScreen> {
                           ),
                         )
                       ],
+                      ),
                     ),
                   ),
                 ),

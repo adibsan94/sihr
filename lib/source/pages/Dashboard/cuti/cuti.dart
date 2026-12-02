@@ -50,7 +50,9 @@ class _CutiScreenState extends State<CutiScreen> {
             Icons.add,
             color: Colors.white,
           )),
-      body: BlocBuilder<GetCutiCubit, GetCutiState>(
+      body: SafeArea(
+        top: false,
+        child: BlocBuilder<GetCutiCubit, GetCutiState>(
         builder: (context, state) {
           if (state is GetCutiLoading) {
             return Padding(
@@ -258,6 +260,7 @@ class _CutiScreenState extends State<CutiScreen> {
             ),
           );
         },
+      ),
       ),
     );
   }

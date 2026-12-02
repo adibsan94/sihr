@@ -64,7 +64,8 @@ class _LoginScreenState extends State<LoginScreen> {
           //   }
           // }
         },
-        child: SingleChildScrollView(
+        child: SafeArea(
+          child: SingleChildScrollView(
           child: Container(
             margin: const EdgeInsets.all(16),
             // decoration: BoxDecoration(color: Colors.white.withOpacity(0.8), borderRadius: BorderRadius.circular(8)),
@@ -137,6 +138,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ],
             ),
           ),
+        ),
         ),
       ),
     );

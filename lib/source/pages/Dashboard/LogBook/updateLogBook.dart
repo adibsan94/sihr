@@ -86,7 +86,9 @@ class _UpdateLogBookScreenState extends State<UpdateLogBookScreen> {
             });
           }
         },
-        child: SingleChildScrollView(
+        child: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
           child: Padding(
             padding: const EdgeInsets.only(left: 24.0, right: 24.0),
             child: Form(
@@ -142,6 +144,7 @@ class _UpdateLogBookScreenState extends State<UpdateLogBookScreen> {
                   ],
                 )),
           ),
+        ),
         ),
       ),
     );

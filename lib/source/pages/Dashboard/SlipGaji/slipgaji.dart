@@ -89,7 +89,9 @@ class _SlipGajiScreenState extends State<SlipGajiScreen> {
         onPressed: selectMonth,
         child: const Icon(Icons.search, color: Colors.white),
       ),
-      body: BlocConsumer<GetSlipGajiCubit, GetSlipGajiState>(
+      body: SafeArea(
+        top: false,
+        child: BlocConsumer<GetSlipGajiCubit, GetSlipGajiState>(
         listener: (context, state) {
           if (state is GetSlipGajiFailed) {
             var data = state.json;
@@ -323,6 +325,7 @@ class _SlipGajiScreenState extends State<SlipGajiScreen> {
             ),
           );
         },
+      ),
       ),
     );
   }

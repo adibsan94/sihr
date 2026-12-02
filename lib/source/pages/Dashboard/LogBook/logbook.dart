@@ -31,7 +31,9 @@ class _LogBookScreenState extends State<LogBookScreen> {
             Navigator.pushNamed(context, createlogbookScreen);
           },
           child: const Icon(Icons.add, color: Colors.white)),
-      body: BlocBuilder<GetLogBookCubit, GetLogBookState>(
+      body: SafeArea(
+        top: false,
+        child: BlocBuilder<GetLogBookCubit, GetLogBookState>(
         builder: (context, state) {
           if (state is GetLogBookLoading) {
             return Padding(
@@ -172,6 +174,7 @@ class _LogBookScreenState extends State<LogBookScreen> {
             ),
           );
         },
+      ),
       ),
     );
   }

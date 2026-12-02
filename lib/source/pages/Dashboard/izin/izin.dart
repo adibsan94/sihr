@@ -28,7 +28,9 @@ class _IzinScreenState extends State<IzinScreen> {
             Icons.add,
             color: Colors.white,
           )),
-      body: BlocBuilder<GetIzinCubit, GetIzinState>(
+      body: SafeArea(
+        top: false,
+        child: BlocBuilder<GetIzinCubit, GetIzinState>(
         builder: (context, state) {
           if (state is GetIzinLoading) {
             return Padding(
@@ -239,6 +241,7 @@ class _IzinScreenState extends State<IzinScreen> {
             ),
           );
         },
+      ),
       ),
     );
   }

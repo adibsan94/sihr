@@ -28,7 +28,9 @@ class _LemburScreenState extends State<LemburScreen> {
             Icons.add,
             color: Colors.white,
           )),
-      body: BlocBuilder<GetLemburCubit, GetLemburState>(
+      body: SafeArea(
+        top: false,
+        child: BlocBuilder<GetLemburCubit, GetLemburState>(
         builder: (context, state) {
           if (state is GetLemburLoading) {
             return Padding(
@@ -279,6 +281,7 @@ class _LemburScreenState extends State<LemburScreen> {
             ),
           );
         },
+      ),
       ),
     );
   }

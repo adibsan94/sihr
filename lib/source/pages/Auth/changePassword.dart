@@ -58,7 +58,9 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
             });
           }
         },
-        child: SingleChildScrollView(
+        child: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
           child: Container(
             margin: const EdgeInsets.all(16),
             child: Form(
@@ -106,6 +108,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
               ),
             ),
           ),
+        ),
         ),
       ),
     );

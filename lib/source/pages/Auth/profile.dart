@@ -33,7 +33,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         centerTitle: true,
         title: const Text("Profile", style: TextStyle(fontFamily: 'JakartaSansMedium')),
       ),
-      body: BlocBuilder<GetPegawaiCubit, GetPegawaiState>(
+      body: SafeArea(
+        top: false,
+        child: BlocBuilder<GetPegawaiCubit, GetPegawaiState>(
         builder: (context, state) {
           if (state is GetPegawaiLoading) {
             return Padding(
@@ -168,6 +170,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           );
         },
+      ),
       ),
     );
   }

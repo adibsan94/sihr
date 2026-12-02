@@ -82,7 +82,9 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
             });
           }
         },
-        child: SingleChildScrollView(
+        child: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
           child: Form(
             key: formkey,
             child: Padding(
@@ -189,6 +191,7 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
               ),
             ),
           ),
+        ),
         ),
       ),
     );

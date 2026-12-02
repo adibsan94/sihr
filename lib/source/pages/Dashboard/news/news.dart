@@ -374,12 +374,15 @@ class _NewsScreenState extends State<NewsScreen> {
           ),
           title: const Text('Berita', style: TextStyle(fontFamily: 'JakartaSansMedium')),
         ),
-        body: TabBarView(
-          children: [
-            tipeUmum(context),
-            // tipeKhusus(context),
-            tipeHistory(context),
-          ],
+        body: SafeArea(
+          top: false,
+          child: TabBarView(
+            children: [
+              tipeUmum(context),
+              // tipeKhusus(context),
+              tipeHistory(context),
+            ],
+          ),
         ),
       ),
     );

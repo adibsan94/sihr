@@ -86,7 +86,9 @@ class _UpdateLogBookPerawatScreenState extends State<UpdateLogBookPerawatScreen>
             });
           }
         },
-        child: SingleChildScrollView(
+        child: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
           child: Form(
             key: formkey,
             child: Padding(
@@ -254,6 +256,7 @@ class _UpdateLogBookPerawatScreenState extends State<UpdateLogBookPerawatScreen>
               ),
             ),
           ),
+        ),
         ),
       ),
     );

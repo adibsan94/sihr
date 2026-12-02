@@ -54,24 +54,27 @@ class _CVScreenState extends State<CVScreen> {
       appBar: AppBar(
         title: const Text("CV Saya"),
       ),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: _isLaunching
-              ? const CupertinoActivityIndicator()
-              : Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (_errorMessage != null) ...[
-                      Text(_errorMessage!, textAlign: TextAlign.center),
-                      const SizedBox(height: 16),
+      body: SafeArea(
+        top: false,
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: _isLaunching
+                ? const CupertinoActivityIndicator()
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (_errorMessage != null) ...[
+                        Text(_errorMessage!, textAlign: TextAlign.center),
+                        const SizedBox(height: 16),
+                      ],
+                      ElevatedButton(
+                        onPressed: _openCv,
+                        child: const Text("Buka CV Saya"),
+                      ),
                     ],
-                    ElevatedButton(
-                      onPressed: _openCv,
-                      child: const Text("Buka CV Saya"),
-                    ),
-                  ],
-                ),
+                  ),
+          ),
         ),
       ),
     );
