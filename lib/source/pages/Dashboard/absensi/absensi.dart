@@ -62,14 +62,38 @@ class _AbsensiScreenState extends State<AbsensiScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: synergyBg,
       appBar: AppBar(
-        title: const Text("Absensi"),
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.white,
+        elevation: 0,
+        title: const Text(
+          "Absensi",
+          style: TextStyle(
+            fontFamily: 'JakartaSansBold',
+            fontSize: 18,
+            color: synergyTextPrimary,
+          ),
+        ),
         actions: [
-          IconButton(
-              onPressed: () {
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: InkWell(
+              onTap: () {
                 BlocProvider.of<MarkerLocationCubit>(context).getCurrentLocation();
               },
-              icon: const Icon(Icons.pin_drop))
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: synergyPurpleLight,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(Icons.my_location_rounded, size: 20, color: synergyPurple),
+              ),
+            ),
+          ),
         ],
       ),
       body: BlocListener<PostAbsensiCubit, PostAbsensiState>(
@@ -189,30 +213,73 @@ class _AbsensiScreenState extends State<AbsensiScreen> {
                   ],
                 ),
                 Container(
-                  margin: const EdgeInsets.all(12),
-                  padding: const EdgeInsets.only(top: 15, bottom: 15, left: 12, right: 12),
-                  decoration:
-                      BoxDecoration(color: whiteCustom2, borderRadius: BorderRadius.circular(8), border: Border.all(color: Colors.black.withOpacity(0.5))),
+                  margin: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: synergyBorder),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF111126).withOpacity(0.08),
+                        blurRadius: 16,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Row(
                         children: [
-                          const SizedBox(width: 4),
-                          const Icon(FontAwesomeIcons.circle, size: 23),
-                          const SizedBox(width: 8),
-                          AutoSizeText(place.street!, style: const TextStyle(fontFamily: 'JakartaSansBold', fontSize: 13), maxLines: 2),
-                          const SizedBox(width: 4),
+                          Container(
+                            width: 30,
+                            height: 30,
+                            decoration: BoxDecoration(
+                              color: synergyPurpleLight,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: const Icon(Icons.location_on_rounded, size: 17, color: synergyPurple),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: AutoSizeText(
+                              place.street ?? "-",
+                              style: const TextStyle(
+                                fontFamily: 'JakartaSansBold',
+                                fontSize: 13,
+                                color: synergyTextPrimary,
+                              ),
+                              maxLines: 2,
+                            ),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 8),
                       Row(
                         children: [
-                          const SizedBox(width: 4),
-                          const Icon(Icons.circle, size: 23),
-                          const SizedBox(width: 8),
-                          AutoSizeText(place.name!, style: const TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 12), maxLines: 1),
-                          const SizedBox(width: 4),
+                          Container(
+                            width: 30,
+                            height: 30,
+                            decoration: BoxDecoration(
+                              color: synergyBg,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: synergyBorder),
+                            ),
+                            child: const Icon(Icons.place_outlined, size: 17, color: synergyTextMuted),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: AutoSizeText(
+                              place.name ?? "-",
+                              style: const TextStyle(
+                                fontFamily: 'JakartaSansMedium',
+                                fontSize: 12,
+                                color: synergyTextMuted,
+                              ),
+                              maxLines: 1,
+                            ),
+                          ),
                         ],
                       ),
                     ],
@@ -220,180 +287,210 @@ class _AbsensiScreenState extends State<AbsensiScreen> {
                 ),
                 Positioned(
                   bottom: 0,
+                  left: 0,
+                  right: 0,
                   child: Container(
-                    // height: 250,
-                    width: MediaQuery.of(context).size.width,
-                    decoration: const BoxDecoration(color: Colors.white),
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                      border: const Border(top: BorderSide(color: synergyBorder)),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF111126).withOpacity(0.08),
+                          blurRadius: 20,
+                          offset: const Offset(0, -6),
+                        ),
+                      ],
+                    ),
                     child: SafeArea(
                       top: false,
                       child: Column(
-                      children: [
-                        const SizedBox(height: 8),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
-                          children: [
-                            InkWell(
-                              onTap: pickImage,
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                                children: [
-                                  Text(gambar != null ? "Ganti Foto" : "Ambil Foto"),
-                                  const SizedBox(height: 4),
-                                  Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Row(
+                            children: [
+                              InkWell(
+                                onTap: pickImage,
+                                borderRadius: BorderRadius.circular(14),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                  decoration: BoxDecoration(
+                                    color: synergyBg,
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(color: synergyBorder),
+                                  ),
+                                  child: Row(
                                     children: [
                                       if (gambar != null)
                                         ClipRRect(
-                                          borderRadius: BorderRadius.circular(12),
+                                          borderRadius: BorderRadius.circular(10),
                                           child: Image.file(
                                             File(gambar!.path),
-                                            height: 50,
-                                            width: 50,
+                                            height: 44,
+                                            width: 44,
                                             fit: BoxFit.cover,
                                           ),
                                         )
                                       else
                                         Container(
-                                          height: 50,
-                                          padding: const EdgeInsets.all(12),
-                                          decoration: BoxDecoration(color: biru, borderRadius: BorderRadius.circular(100)),
-                                          child: const Icon(FontAwesomeIcons.camera, color: Colors.white),
+                                          height: 44,
+                                          width: 44,
+                                          decoration: BoxDecoration(
+                                            color: synergyPurpleLight,
+                                            borderRadius: BorderRadius.circular(10),
+                                          ),
+                                          child: const Icon(Icons.camera_alt_rounded, color: synergyPurple, size: 22),
                                         ),
-                                      const Icon(Icons.arrow_drop_down_outlined),
+                                      const SizedBox(width: 10),
+                                      Text(
+                                        gambar != null ? "Ganti Foto" : "Ambil Foto",
+                                        style: const TextStyle(
+                                          fontFamily: 'JakartaSansSemiBold',
+                                          fontSize: 13,
+                                          color: synergyTextPrimary,
+                                        ),
+                                      ),
                                     ],
-                                  )
-                                ],
-                              ),
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text("Tipe Absen", style: TextStyle(fontFamily: 'MontserratMedium')),
-                                Row(
-                                  children: [
-                                    BlocBuilder<JenisAbsenCubit, JenisAbsenState>(
-                                      builder: (context, state) {
-                                        if (state is JenisAbsenLoading) {
-                                          return const Padding(
-                                            padding: EdgeInsets.symmetric(vertical: 12),
-                                            child: CupertinoActivityIndicator(),
-                                          );
-                                        }
-                                        if (state is JenisAbsenFailed) {
-                                          return TextButton(
-                                            onPressed: () {
-                                              BlocProvider.of<JenisAbsenCubit>(context).getJenisAbsensi(context);
-                                            },
-                                            child: const Text("Muat ulang"),
-                                          );
-                                        }
-                                        if (state is JenisAbsenLoaded == false) {
-                                          return const Padding(
-                                            padding: EdgeInsets.symmetric(vertical: 12),
-                                            child: CupertinoActivityIndicator(),
-                                          );
-                                        }
-                                        var items = (state as JenisAbsenLoaded).model?.data ?? [];
-                                        if (items.isEmpty) {
-                                          return const Text("Data kosong");
-                                        }
-                                        final validValue = items.any((e) => e.id == tipeScan) ? tipeScan : items.first.id!;
-                                        return DropdownButton<int>(
-                                            value: validValue,
-                                            items: items.map((e) {
-                                              return DropdownMenuItem<int>(value: e.id!, child: Text(e.namaAbsen!));
-                                            }).toList(),
-                                            onChanged: (value) {
-                                              if (value == null) return;
-                                              setState(() {
-                                                tipeScan = value;
-                                              });
-                                            });
-                                        // return PopupMenuButton(
-                                        //   child: Icon(Icons.arrow_drop_down),
-                                        //   itemBuilder: (context) => data.data!.map((e) {
-                                        //     return PopupMenuItem(
-                                        //       onTap: () {
-                                        //         changeTipe(1);
-                                        //         tipeScan = e.namaAbsen!;
-                                        //       },
-                                        //       value: e.id,
-                                        //       child: Text("${e.namaAbsen!}", style: TextStyle(fontFamily: 'MontserratSemiBold')),
-                                        //     );
-                                        //   }).toList(),
-                                        // itemBuilder: (context) => [
-                                        //   PopupMenuItem(
-                                        //     onTap: () {
-                                        //       changeTipe(1);
-                                        //     },
-                                        //     value: 1,
-                                        //     child: Text("Absen Masuk", style: TextStyle(fontFamily: 'MontserratSemiBold')),
-                                        //   ),
-                                        //   PopupMenuItem(
-                                        //     onTap: () {
-                                        //       changeTipe(2);
-                                        //     },
-                                        //     value: 2,
-                                        //     child: Text("Absen Pulang", style: TextStyle(fontFamily: 'MontserratSemiBold')),
-                                        //   ),
-                                        //   PopupMenuItem(
-                                        //     onTap: () {
-                                        //       changeTipe(3);
-                                        //     },
-                                        //     value: 3,
-                                        //     child: Text("Lembur Masuk", style: TextStyle(fontFamily: 'MontserratSemiBold')),
-                                        //   ),
-                                        //   PopupMenuItem(
-                                        //     onTap: () {
-                                        //       changeTipe(4);
-                                        //     },
-                                        //     value: 4,
-                                        //     child: Text("Lembur Pulang", style: TextStyle(fontFamily: 'MontserratSemiBold')),
-                                        //   ),
-                                        //   PopupMenuItem(
-                                        //     onTap: () {
-                                        //       changeTipe(4);
-                                        //     },
-                                        //     value: 4,
-                                        //     child: Text("Visit", style: TextStyle(fontFamily: 'MontserratSemiBold')),
-                                        //   ),
-                                        // ],
-                                      },
-                                    ),
-                                  ],
+                                  ),
                                 ),
-                              ],
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        Container(
-                          color: const Color(0XFFF5F5F5),
-                          padding: const EdgeInsets.only(top: 20, bottom: 10, left: 12, right: 12),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text("Catatan", style: TextStyle(fontFamily: 'MontserratMedium')),
-                              CustomField(
-                                controller: controllerNote,
-                              )
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: synergyBg,
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(color: synergyBorder),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      const Text(
+                                        "TIPE ABSEN",
+                                        style: TextStyle(
+                                          fontFamily: 'JakartaSansSemiBold',
+                                          fontSize: 10,
+                                          letterSpacing: 0.4,
+                                          color: synergyTextMuted,
+                                        ),
+                                      ),
+                                      BlocBuilder<JenisAbsenCubit, JenisAbsenState>(
+                                        builder: (context, state) {
+                                          if (state is JenisAbsenLoading) {
+                                            return const Padding(
+                                              padding: EdgeInsets.symmetric(vertical: 8),
+                                              child: CupertinoActivityIndicator(),
+                                            );
+                                          }
+                                          if (state is JenisAbsenFailed) {
+                                            return TextButton(
+                                              onPressed: () {
+                                                BlocProvider.of<JenisAbsenCubit>(context).getJenisAbsensi(context);
+                                              },
+                                              child: const Text("Muat ulang"),
+                                            );
+                                          }
+                                          if (state is JenisAbsenLoaded == false) {
+                                            return const Padding(
+                                              padding: EdgeInsets.symmetric(vertical: 8),
+                                              child: CupertinoActivityIndicator(),
+                                            );
+                                          }
+                                          var items = (state as JenisAbsenLoaded).model?.data ?? [];
+                                          if (items.isEmpty) {
+                                            return const Text("Data kosong");
+                                          }
+                                          final validValue = items.any((e) => e.id == tipeScan) ? tipeScan : items.first.id!;
+                                          return DropdownButtonHideUnderline(
+                                            child: DropdownButton<int>(
+                                              isExpanded: true,
+                                              isDense: true,
+                                              value: validValue,
+                                              style: const TextStyle(
+                                                fontFamily: 'JakartaSansBold',
+                                                fontSize: 13,
+                                                color: synergyTextPrimary,
+                                              ),
+                                              items: items.map((e) {
+                                                return DropdownMenuItem<int>(value: e.id!, child: Text(e.namaAbsen!));
+                                              }).toList(),
+                                              onChanged: (value) {
+                                                if (value == null) return;
+                                                setState(() {
+                                                  tipeScan = value;
+                                                });
+                                              },
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
                             ],
                           ),
-                        ),
-                        const SizedBox(height: 20),
-                        SizedBox(
-                          width: MediaQuery.of(context).size.width,
-                          height: 50,
-                          child: CustomButton2(
-                            onTap: () {
-                              proses(latitude, longitude);
-                            },
-                            text: "PROSES",
-                            textStyle: const TextStyle(color: Colors.white, fontSize: 18, fontFamily: 'JakartaSansSemiBold'),
-                            backgroundColor: biru,
-                            roundedRectangleBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
+                          const SizedBox(height: 12),
+                          TextFormField(
+                            controller: controllerNote,
+                            style: const TextStyle(
+                              fontFamily: 'JakartaSansMedium',
+                              fontSize: 14,
+                              color: synergyTextPrimary,
+                            ),
+                            decoration: InputDecoration(
+                              hintText: "Tambahkan catatan (opsional)",
+                              hintStyle: const TextStyle(
+                                fontFamily: 'JakartaSansMedium',
+                                fontSize: 13,
+                                color: synergyTextMuted,
+                              ),
+                              filled: true,
+                              fillColor: synergyBg,
+                              prefixIcon: const Icon(Icons.notes_rounded, size: 18, color: synergyTextMuted),
+                              contentPadding: const EdgeInsets.symmetric(vertical: 13, horizontal: 14),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(14),
+                                borderSide: const BorderSide(color: synergyBorder),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(14),
+                                borderSide: const BorderSide(color: synergyBorder),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(14),
+                                borderSide: const BorderSide(color: hijau, width: 1.5),
+                              ),
+                            ),
                           ),
-                        )
-                      ],
+                          const SizedBox(height: 14),
+                          SizedBox(
+                            width: double.infinity,
+                            height: 50,
+                            child: ElevatedButton.icon(
+                              onPressed: () {
+                                proses(latitude, longitude);
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: hijau,
+                                foregroundColor: Colors.white,
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                              ),
+                              icon: const Icon(Icons.fingerprint_rounded, size: 20),
+                              label: const Text(
+                                "PROSES ABSENSI",
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 15,
+                                  fontFamily: 'JakartaSansBold',
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),

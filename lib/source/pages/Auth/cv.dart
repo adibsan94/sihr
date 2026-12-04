@@ -103,22 +103,45 @@ class _CVScreenState extends State<CVScreen> {
         }
       },
       child: Scaffold(
+        backgroundColor: synergyBg,
         appBar: AppBar(
-          title: const Text("CV Saya"),
+          backgroundColor: Colors.white,
+          surfaceTintColor: Colors.white,
+          elevation: 0,
+          title: const Text(
+            "CV Saya",
+            style: TextStyle(
+              fontFamily: 'JakartaSansBold',
+              fontSize: 18,
+              color: synergyTextPrimary,
+            ),
+          ),
           actions: [
-            IconButton(
-              onPressed: () {
-                if (_controller != null) {
-                  setState(() {
-                    _errorMessage = null;
-                    _loadingProgress = 0;
-                  });
-                  _controller!.reload();
-                } else {
-                  _initWebView();
-                }
-              },
-              icon: const Icon(Icons.refresh),
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: InkWell(
+                onTap: () {
+                  if (_controller != null) {
+                    setState(() {
+                      _errorMessage = null;
+                      _loadingProgress = 0;
+                    });
+                    _controller!.reload();
+                  } else {
+                    _initWebView();
+                  }
+                },
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: synergyPurpleLight,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(Icons.refresh_rounded, size: 20, color: synergyPurple),
+                ),
+              ),
             ),
           ],
         ),
@@ -128,18 +151,52 @@ class _CVScreenState extends State<CVScreen> {
               ? Center(
                   child: Padding(
                     padding: const EdgeInsets.all(24.0),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.error_outline, size: 48, color: merah),
-                        const SizedBox(height: 12),
-                        Text(_errorMessage!, textAlign: TextAlign.center),
-                        const SizedBox(height: 16),
-                        ElevatedButton(
-                          onPressed: _initWebView,
-                          child: const Text("Muat Ulang"),
-                        ),
-                      ],
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 20),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: synergyBorder),
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 56,
+                            height: 56,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFFFEE2E2),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(Icons.error_outline_rounded, size: 28, color: synergyRed),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            _errorMessage!,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontFamily: 'JakartaSansMedium',
+                              fontSize: 13,
+                              color: synergyTextMuted,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          ElevatedButton(
+                            onPressed: _initWebView,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: hijau,
+                              foregroundColor: Colors.white,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            ),
+                            child: const Text(
+                              "Muat Ulang",
+                              style: TextStyle(fontFamily: 'JakartaSansBold'),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 )

@@ -41,10 +41,39 @@ class _AddPartisipasiPelatihanScreenState extends State<AddPartisipasiPelatihanS
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: synergyBg,
       appBar: AppBar(
-        backgroundColor: biru,
-        iconTheme: const IconThemeData(color: Colors.white),
-        title: const Text("Form Partisipasi Pelatihan", style: TextStyle(color: Colors.white)),
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.white,
+        elevation: 0,
+        title: const Text(
+          "Partisipasi Pelatihan",
+          style: TextStyle(
+            fontFamily: 'JakartaSansBold',
+            fontSize: 18,
+            color: synergyTextPrimary,
+          ),
+        ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: InkWell(
+              onTap: () {
+                BlocProvider.of<MarkerLocationCubit>(context).getCurrentLocation();
+              },
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: synergyPurpleLight,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(Icons.my_location_rounded, size: 20, color: synergyPurple),
+              ),
+            ),
+          ),
+        ],
       ),
       body: BlocListener<AbsenPelatihanCubit, AbsenPelatihanState>(
         listener: (context, state) {
@@ -136,30 +165,73 @@ class _AddPartisipasiPelatihanScreenState extends State<AddPartisipasiPelatihanS
                   ],
                 ),
                 Container(
-                  margin: const EdgeInsets.all(12),
-                  padding: const EdgeInsets.only(top: 15, bottom: 15, left: 12, right: 12),
-                  decoration:
-                      BoxDecoration(color: whiteCustom2, borderRadius: BorderRadius.circular(8), border: Border.all(color: Colors.black.withOpacity(0.5))),
+                  margin: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: synergyBorder),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF111126).withOpacity(0.08),
+                        blurRadius: 16,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Row(
                         children: [
-                          const SizedBox(width: 4),
-                          const Icon(FontAwesomeIcons.circle, size: 23),
-                          const SizedBox(width: 8),
-                          AutoSizeText(place.street!, style: const TextStyle(fontFamily: 'JakartaSansBold'), maxLines: 2),
-                          const SizedBox(width: 4),
+                          Container(
+                            width: 30,
+                            height: 30,
+                            decoration: BoxDecoration(
+                              color: synergyPurpleLight,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: const Icon(Icons.location_on_rounded, size: 17, color: synergyPurple),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: AutoSizeText(
+                              place.street ?? "-",
+                              style: const TextStyle(
+                                fontFamily: 'JakartaSansBold',
+                                fontSize: 13,
+                                color: synergyTextPrimary,
+                              ),
+                              maxLines: 2,
+                            ),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 8),
                       Row(
                         children: [
-                          const SizedBox(width: 4),
-                          const Icon(Icons.circle, size: 23),
-                          const SizedBox(width: 8),
-                          AutoSizeText(place.name!, style: const TextStyle(fontFamily: 'JakartaSansSemiBold'), maxLines: 1),
-                          const SizedBox(width: 4),
+                          Container(
+                            width: 30,
+                            height: 30,
+                            decoration: BoxDecoration(
+                              color: synergyBg,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: synergyBorder),
+                            ),
+                            child: const Icon(Icons.place_outlined, size: 17, color: synergyTextMuted),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: AutoSizeText(
+                              place.name ?? "-",
+                              style: const TextStyle(
+                                fontFamily: 'JakartaSansMedium',
+                                fontSize: 12,
+                                color: synergyTextMuted,
+                              ),
+                              maxLines: 1,
+                            ),
+                          ),
                         ],
                       ),
                     ],
@@ -167,56 +239,101 @@ class _AddPartisipasiPelatihanScreenState extends State<AddPartisipasiPelatihanS
                 ),
                 Positioned(
                   bottom: 0,
+                  left: 0,
+                  right: 0,
                   child: Container(
-                    // height: 250,
-                    width: MediaQuery.of(context).size.width,
-                    decoration: const BoxDecoration(color: Colors.white),
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                      border: const Border(top: BorderSide(color: synergyBorder)),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF111126).withOpacity(0.08),
+                          blurRadius: 20,
+                          offset: const Offset(0, -6),
+                        ),
+                      ],
+                    ),
                     child: SafeArea(
                       top: false,
                       child: Column(
-                      children: [
-                        const SizedBox(height: 8),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
-                          children: [
-                            InkWell(
-                              onTap: pickImage,
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          InkWell(
+                            onTap: pickImage,
+                            borderRadius: BorderRadius.circular(14),
+                            child: Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                              decoration: BoxDecoration(
+                                color: synergyBg,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: synergyBorder),
+                              ),
+                              child: Row(
                                 children: [
-                                  const Text("Ambil Foto"),
-                                  const SizedBox(height: 4),
-                                  Row(
-                                    children: [
-                                      Container(
-                                        height: 50,
-                                        padding: const EdgeInsets.all(12),
-                                        decoration: BoxDecoration(color: biru, borderRadius: BorderRadius.circular(100)),
-                                        child: const Icon(FontAwesomeIcons.camera, color: Colors.white),
+                                  if (gambar != null)
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(10),
+                                      child: Image.file(
+                                        File(gambar!.path),
+                                        height: 46,
+                                        width: 46,
+                                        fit: BoxFit.cover,
                                       ),
-                                      const Icon(Icons.arrow_drop_down_outlined),
-                                    ],
-                                  )
+                                    )
+                                  else
+                                    Container(
+                                      height: 46,
+                                      width: 46,
+                                      decoration: BoxDecoration(
+                                        color: synergyPurpleLight,
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: const Icon(Icons.camera_alt_rounded, color: synergyPurple, size: 22),
+                                    ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Text(
+                                      gambar != null ? "Foto siap diunggah (Tap untuk ganti)" : "Ambil Foto Kehadiran Pelatihan",
+                                      style: const TextStyle(
+                                        fontFamily: 'JakartaSansSemiBold',
+                                        fontSize: 13,
+                                        color: synergyTextPrimary,
+                                      ),
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
-                          ],
-                        ),
-                        const SizedBox(height: 20),
-                        SizedBox(
-                          width: MediaQuery.of(context).size.width,
-                          height: 50,
-                          child: CustomButton2(
-                            onTap: () {
-                              proses(latitude, longitude);
-                            },
-                            text: "PROSES",
-                            textStyle: const TextStyle(color: Colors.white, fontSize: 18, fontFamily: 'JakartaSansSemiBold'),
-                            backgroundColor: biru,
-                            roundedRectangleBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
                           ),
-                        )
-                      ],
+                          const SizedBox(height: 14),
+                          SizedBox(
+                            width: double.infinity,
+                            height: 50,
+                            child: ElevatedButton.icon(
+                              onPressed: () {
+                                proses(latitude, longitude);
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: hijau,
+                                foregroundColor: Colors.white,
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                              ),
+                              icon: const Icon(Icons.check_circle_outline_rounded, size: 20),
+                              label: const Text(
+                                "PROSES PARTISIPASI",
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 15,
+                                  fontFamily: 'JakartaSansBold',
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),

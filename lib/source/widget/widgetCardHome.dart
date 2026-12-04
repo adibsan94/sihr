@@ -386,7 +386,7 @@ class WidgetCardHome extends StatelessWidget {
                         const SizedBox(width: 10),
                         Expanded(
                           child: _KpiCard(
-                            icon: Icons.beach_access_rounded,
+                            icon: Icons.event_available_rounded,
                             iconBg: synergyAmberBg,
                             iconColor: synergyAmber,
                             value: "$sisaCutiCount",

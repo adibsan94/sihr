@@ -12,6 +12,7 @@ class _CheckInNewsScreenState extends State<CheckInNewsScreen> {
   final formkey = GlobalKey<FormState>();
 
   void submit() {
+    FocusScope.of(context).unfocus();
     if (statusAbsenNews == "Resume") {
       if (formkey.currentState!.validate()) {
         BlocProvider.of<UpdatePengumumanPesertaCubit>(context).updateResumePengumumanPeserta(context, idNews, controllerResume.text);
@@ -24,28 +25,44 @@ class _CheckInNewsScreenState extends State<CheckInNewsScreen> {
   XFile? gambar;
   void pickImage() async {
     selectPhoto(source: ImageSource.camera).then((value) {
+      if (value == null || !mounted) return;
       setState(() {
         gambar = value;
-        print("gambar: ${gambar!.path}");
       });
     });
   }
-@override
-void initState() {
-  super.initState();
-  if (valueResume != null || valueResume.isNotEmpty) {
-    setState(() {
+
+  @override
+  void initState() {
+    super.initState();
+    if (valueResume != null && valueResume.toString().isNotEmpty) {
       controllerResume.text = valueResume.toString();
-    });
+    }
   }
-}
+
+  @override
+  void dispose() {
+    controllerResume.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final bool isCheckIn = statusAbsenNews == "CheckIn";
     return Scaffold(
+      backgroundColor: synergyBg,
       appBar: AppBar(
-        backgroundColor: biru,
-        iconTheme: const IconThemeData(color: Colors.white),
-        title: const Text("Check In News", style: TextStyle(color: Colors.white)),
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.white,
+        elevation: 0,
+        title: Text(
+          isCheckIn ? "Check In Berita" : "Resume Berita",
+          style: const TextStyle(
+            fontFamily: 'JakartaSansBold',
+            fontSize: 18,
+            color: synergyTextPrimary,
+          ),
+        ),
       ),
       body: BlocListener<UpdatePengumumanPesertaCubit, UpdatePengumumanPesertaState>(
         listener: (context, state) {
@@ -74,66 +91,184 @@ void initState() {
         child: SafeArea(
           top: false,
           child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.only(left: 12, right: 12),
-            child: Form(
-              key: formkey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (statusAbsenNews == "CheckIn")
-                  Column(
-                    children: [
-                      const SizedBox(height: 12),
-                      const AutoSizeText("Foto", maxLines: 1, style: TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 16)),
-                      const SizedBox(height: 12),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+            child: Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: synergyBorder),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF111126).withOpacity(0.04),
+                    blurRadius: 16,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: Form(
+                key: formkey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: synergyPurpleLight,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(
+                            isCheckIn ? Icons.camera_alt_outlined : Icons.edit_note_rounded,
+                            size: 20,
+                            color: synergyPurple,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              isCheckIn ? "Foto Check In" : "Tulis Resume",
+                              style: const TextStyle(
+                                fontFamily: 'JakartaSansBold',
+                                fontSize: 16,
+                                color: synergyTextPrimary,
+                              ),
+                            ),
+                            Text(
+                              isCheckIn ? "Ambil foto kehadiran kegiatan" : "Ringkas isi kegiatan atau pengumuman",
+                              style: const TextStyle(
+                                fontFamily: 'JakartaSansMedium',
+                                fontSize: 12,
+                                color: synergyTextMuted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    if (isCheckIn)
                       InkWell(
                         onTap: pickImage,
+                        borderRadius: BorderRadius.circular(16),
                         child: Container(
-                          width: MediaQuery.of(context).size.width,
-                          height: 450,
-                          margin: const EdgeInsets.all(8),
-                          padding: const EdgeInsets.all(8),
+                          width: double.infinity,
+                          height: 360,
                           decoration: BoxDecoration(
-                              color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.black.withOpacity(0.5), width: 1)),
-                          child: gambar == null ? const Center(child: Icon(FontAwesomeIcons.image)) : Image.file(File(gambar!.path)),
+                            color: synergyBg,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: synergyBorder),
+                          ),
+                          child: gambar == null
+                              ? Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Container(
+                                      width: 56,
+                                      height: 56,
+                                      decoration: const BoxDecoration(
+                                        color: synergyPurpleLight,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: const Icon(Icons.camera_alt_rounded, size: 26, color: synergyPurple),
+                                    ),
+                                    const SizedBox(height: 10),
+                                    const Text(
+                                      "Tap untuk mengambil foto",
+                                      style: TextStyle(
+                                        fontFamily: 'JakartaSansSemiBold',
+                                        fontSize: 14,
+                                        color: synergyTextPrimary,
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              : ClipRRect(
+                                  borderRadius: BorderRadius.circular(15),
+                                  child: Image.file(File(gambar!.path), fit: BoxFit.cover, width: double.infinity),
+                                ),
+                        ),
+                      )
+                    else
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            "Resume",
+                            style: TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 13, color: synergyTextPrimary),
+                          ),
+                          const SizedBox(height: 8),
+                          TextFormField(
+                            controller: controllerResume,
+                            maxLines: 6,
+                            style: const TextStyle(fontFamily: 'JakartaSansMedium', fontSize: 14, color: synergyTextPrimary),
+                            decoration: InputDecoration(
+                              hintText: "Tulis resume kegiatan di sini",
+                              hintStyle: const TextStyle(fontFamily: 'JakartaSansMedium', fontSize: 14, color: synergyTextMuted),
+                              filled: true,
+                              fillColor: synergyBg,
+                              contentPadding: const EdgeInsets.all(14),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(14),
+                                borderSide: const BorderSide(color: synergyBorder),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(14),
+                                borderSide: const BorderSide(color: synergyBorder),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(14),
+                                borderSide: const BorderSide(color: hijau, width: 1.5),
+                              ),
+                              errorBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(14),
+                                borderSide: const BorderSide(color: synergyRed),
+                              ),
+                              focusedErrorBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(14),
+                                borderSide: const BorderSide(color: synergyRed, width: 1.5),
+                              ),
+                            ),
+                            validator: (value) {
+                              if (value == null || value.trim().isEmpty) {
+                                return "Kolom harus diisi";
+                              }
+                              return null;
+                            },
+                          ),
+                        ],
+                      ),
+                    const SizedBox(height: 24),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 52,
+                      child: ElevatedButton(
+                        onPressed: submit,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: hijau,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        ),
+                        child: const Text(
+                          "Simpan",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontFamily: 'JakartaSansBold',
+                          ),
                         ),
                       ),
-                    ],
-                  ),
-                  if (statusAbsenNews == "Resume")
-                  Column(
-                    children: [
-                      const SizedBox(height: 20),
-                      const AutoSizeText("Resume", maxLines: 1, style: TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 16)),
-                      const SizedBox(height: 12),
-                      CustomField(
-                        readOnly: false,
-                        controller: controllerResume,
-                        maxline: 6,
-                        textstyle: const TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 14),
-                        messageError: "Kolom harus di isi",
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 25),
-                  SizedBox(
-                    width: MediaQuery.of(context).size.width,
-                    height: 50,
-                    child: CustomButton2(
-                      onTap: submit,
-                      text: "SUBMIT",
-                      textStyle: const TextStyle(color: Colors.white, fontSize: 18, fontFamily: 'JakartaSansSemiBold'),
-                      backgroundColor: hijauLight2,
-                      roundedRectangleBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
                     ),
-                  ),
-                  const SizedBox(height: 25),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
-        ),
         ),
       ),
     );

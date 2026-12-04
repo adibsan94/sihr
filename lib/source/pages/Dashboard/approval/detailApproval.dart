@@ -42,11 +42,60 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
     });
   }
 
+  InputDecoration _inputDecoration({
+    String? hintText,
+    IconData? prefixIcon,
+  }) {
+    return InputDecoration(
+      hintText: hintText,
+      hintStyle: const TextStyle(
+        fontFamily: 'JakartaSansMedium',
+        fontSize: 14,
+        color: synergyTextMuted,
+      ),
+      filled: true,
+      fillColor: synergyBg,
+      prefixIcon: prefixIcon != null ? Icon(prefixIcon, size: 18, color: synergyTextMuted) : null,
+      contentPadding: const EdgeInsets.symmetric(vertical: 15, horizontal: 14),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: synergyBorder),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: synergyBorder),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: hijau, width: 1.5),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: synergyRed),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: synergyRed, width: 1.5),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: synergyBg,
       appBar: AppBar(
-        title: const Text('Detail Approval', style: TextStyle(fontFamily: 'JakartaSansMedium')),
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.white,
+        elevation: 0,
+        title: const Text(
+          'Detail Approval',
+          style: TextStyle(
+            fontFamily: 'JakartaSansBold',
+            fontSize: 18,
+            color: synergyTextPrimary,
+          ),
+        ),
       ),
       body: BlocListener<ApprovalCubit, ApprovalState>(
         listener: (context, state) {
@@ -68,8 +117,6 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
           }
           if (state is ApprovalLoaded) {
             Navigator.of(context).pop();
-            var data = state.json;
-            var statusCode = state.statusCode;
             MyDialog.dialogSuccess(context, "Successfully !", onPressedOk: () {
               Navigator.of(context).pop();
               if (menuApproval == "cuti") {
@@ -85,68 +132,137 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
         child: SafeArea(
           top: false,
           child: SingleChildScrollView(
-          child: Form(
-            key: formkey,
-            child: Padding(
-              padding: const EdgeInsets.only(left: 12, right: 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const AutoSizeText("Nama Pegawai", maxLines: 1, style: TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 16)),
-                  const SizedBox(height: 12),
-                  CustomField(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+            child: Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: synergyBorder),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF111126).withOpacity(0.04),
+                    blurRadius: 16,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: Form(
+                key: formkey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: synergyPurpleLight,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Icon(Icons.fact_check_rounded, size: 20, color: synergyPurple),
+                        ),
+                        const SizedBox(width: 12),
+                        const Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              "Verifikasi Pengajuan",
+                              style: TextStyle(
+                                fontFamily: 'JakartaSansBold',
+                                fontSize: 16,
+                                color: synergyTextPrimary,
+                              ),
+                            ),
+                            Text(
+                              "Tinjau data dan tentukan status persetujuan",
+                              style: TextStyle(
+                                fontFamily: 'JakartaSansMedium',
+                                fontSize: 12,
+                                color: synergyTextMuted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    const Text(
+                      "Nama Pegawai",
+                      style: TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 13, color: synergyTextPrimary),
+                    ),
+                    const SizedBox(height: 8),
+                    TextFormField(
                       readOnly: true,
                       controller: controllerNama,
-                      preffixIcon: const Icon(FontAwesomeIcons.user),
-                      textstyle: const TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 14),
-                      messageError: "Kolom tidak boleh kosong"),
-                  const SizedBox(height: 20),
-                  const AutoSizeText("Tanggal", maxLines: 1, style: TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 16)),
-                  const SizedBox(height: 12),
-                  CustomField(
+                      style: const TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 14, color: synergyTextPrimary),
+                      decoration: _inputDecoration(prefixIcon: Icons.person_outline_rounded),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) return "Kolom tidak boleh kosong";
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 18),
+                    const Text(
+                      "Tanggal",
+                      style: TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 13, color: synergyTextPrimary),
+                    ),
+                    const SizedBox(height: 8),
+                    TextFormField(
                       readOnly: true,
                       controller: controllerTanggal,
-                      preffixIcon: const Icon(FontAwesomeIcons.calendar),
-                      textstyle: const TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 14),
-                      messageError: "Kolom tidak boleh kosong"),
-                  const SizedBox(height: 20),
-                  const AutoSizeText("Keterangan", maxLines: 1, style: TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 16)),
-                  const SizedBox(height: 12),
-                  CustomField(
+                      style: const TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 14, color: synergyTextPrimary),
+                      decoration: _inputDecoration(prefixIcon: Icons.calendar_today_rounded),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) return "Kolom tidak boleh kosong";
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 18),
+                    const Text(
+                      "Keterangan",
+                      style: TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 13, color: synergyTextPrimary),
+                    ),
+                    const SizedBox(height: 8),
+                    TextFormField(
                       readOnly: true,
                       controller: controllerKeterangan,
-                      textstyle: const TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 14),
-                      maxline: 4,
-                      messageError: "Kolom tidak boleh kosong"),
-                  const SizedBox(height: 20),
-                  const AutoSizeText("Status", maxLines: 1, style: TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 16)),
-                  const SizedBox(height: 12),
-                  Container(
-                    child: DropdownButtonFormField(
-                      hint: const Text("Kategori Status"),
-                      borderRadius: BorderRadius.circular(10),
-                      isExpanded: true,
-                      decoration: InputDecoration(
-                        errorBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          borderSide: const BorderSide(color: merah, strokeAlign: 20),
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          borderSide: BorderSide(color: Colors.grey.withOpacity(0.8), width: 2),
-                        ),
+                      maxLines: 3,
+                      style: const TextStyle(fontFamily: 'JakartaSansMedium', fontSize: 14, color: synergyTextPrimary),
+                      decoration: _inputDecoration(),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) return "Kolom tidak boleh kosong";
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 18),
+                    const Text(
+                      "Status",
+                      style: TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 13, color: synergyTextPrimary),
+                    ),
+                    const SizedBox(height: 8),
+                    DropdownButtonFormField(
+                      hint: const Text(
+                        "Pilih Kategori Status",
+                        style: TextStyle(fontFamily: 'JakartaSansMedium', fontSize: 14, color: synergyTextMuted),
                       ),
+                      borderRadius: BorderRadius.circular(14),
+                      isExpanded: true,
+                      decoration: _inputDecoration(),
                       value: valueStatus,
                       items: listStatus.map((e) {
                         return DropdownMenuItem(
                           value: e['value'],
-                          child: Text(e['name']),
+                          child: Text(
+                            e['name'],
+                            style: const TextStyle(fontFamily: 'JakartaSansMedium', fontSize: 14, color: synergyTextPrimary),
+                          ),
                         );
                       }).toList(),
                       onChanged: (value) {
                         setState(() {
                           valueStatus = value;
-                          print(valueStatus);
                           if (valueStatus == 1) {
                             controllerFeedback.clear();
                           }
@@ -154,44 +270,58 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
                       },
                       validator: (value) {
                         if (value == null || value.toString().isEmpty) {
-                          return 'Please select an category';
+                          return 'Status wajib dipilih';
                         }
-                        return null; // If validation is passed
+                        return null;
                       },
                     ),
-                  ),
-                  const SizedBox(height: 20),
-                  if (valueStatus == 2)
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const AutoSizeText("Feedback", maxLines: 1, style: TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 16)),
-                        const SizedBox(height: 12),
-                        CustomField(
-                            readOnly: false,
-                            controller: controllerFeedback,
-                            textstyle: const TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 14),
-                            maxline: 4,
-                            messageError: "Kolom tidak boleh kosong"),
-                      ],
+                    if (valueStatus == 2) ...[
+                      const SizedBox(height: 18),
+                      const Text(
+                        "Feedback",
+                        style: TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 13, color: synergyTextPrimary),
+                      ),
+                      const SizedBox(height: 8),
+                      TextFormField(
+                        controller: controllerFeedback,
+                        maxLines: 4,
+                        style: const TextStyle(fontFamily: 'JakartaSansMedium', fontSize: 14, color: synergyTextPrimary),
+                        decoration: _inputDecoration(hintText: "Tuliskan alasan penolakan"),
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return "Kolom tidak boleh kosong";
+                          }
+                          return null;
+                        },
+                      ),
+                    ],
+                    const SizedBox(height: 24),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 52,
+                      child: ElevatedButton(
+                        onPressed: submit,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: hijau,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        ),
+                        child: const Text(
+                          "Simpan Keputusan",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontFamily: 'JakartaSansBold',
+                          ),
+                        ),
+                      ),
                     ),
-                  const SizedBox(height: 20),
-                  SizedBox(
-                    width: MediaQuery.of(context).size.width,
-                    height: 50,
-                    child: CustomButton2(
-                      onTap: submit,
-                      text: "Submit",
-                      backgroundColor: hijauTeal1,
-                      textStyle: const TextStyle(color: whiteCustom, fontSize: 20, fontFamily: 'JakartaSansSemiBold'),
-                      roundedRectangleBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                    ),
-                  )
-                ],
+                  ],
+                ),
               ),
             ),
           ),
-        ),
         ),
       ),
     );

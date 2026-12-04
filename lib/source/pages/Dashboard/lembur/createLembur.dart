@@ -9,9 +9,9 @@ class CreateLemburScreen extends StatefulWidget {
 
 class _CreateLemburScreenState extends State<CreateLemburScreen> {
   TextEditingController controllerTanggal = TextEditingController();
-  TextEditingController controllerJamMulai = TextEditingController();
-  TextEditingController controllerJamSelesai = TextEditingController();
-  TextEditingController controllerKeterangan = TextEditingController();
+  final TextEditingController controllerJamMulai = TextEditingController();
+  final TextEditingController controllerJamSelesai = TextEditingController();
+  final TextEditingController controllerKeterangan = TextEditingController();
   final formkey = GlobalKey<FormState>();
 
   var valueKategori, valuejenis;
@@ -29,7 +29,6 @@ class _CreateLemburScreenState extends State<CreateLemburScreen> {
     selectTime(context).then((value) {
       if (value != null) {
         TimeOfDay result = value;
-        print(formatTimes(result));
         setState(() {
           controllerJamMulai.text = formatTimes(result);
         });
@@ -41,7 +40,6 @@ class _CreateLemburScreenState extends State<CreateLemburScreen> {
     selectTime(context).then((value) {
       if (value != null) {
         TimeOfDay result = value;
-        print(formatTimes(result));
         setState(() {
           controllerJamSelesai.text = formatTimes(result);
         });
@@ -50,9 +48,10 @@ class _CreateLemburScreenState extends State<CreateLemburScreen> {
   }
 
   void submit() {
+    FocusScope.of(context).unfocus();
     if (formkey.currentState!.validate()) {
       BlocProvider.of<CreateLemburCubit>(context)
-          .createLembur(controllerTanggal.text, controllerJamMulai.text, controllerJamSelesai.text, controllerKeterangan.text,  valuejenis,valueKategori, context);
+          .createLembur(controllerTanggal.text, controllerJamMulai.text, controllerJamSelesai.text, controllerKeterangan.text, valuejenis, valueKategori, context);
     }
   }
 
@@ -74,11 +73,68 @@ class _CreateLemburScreenState extends State<CreateLemburScreen> {
   }
 
   @override
+  void dispose() {
+    controllerTanggal.dispose();
+    controllerJamMulai.dispose();
+    controllerJamSelesai.dispose();
+    controllerKeterangan.dispose();
+    super.dispose();
+  }
+
+  InputDecoration _inputDecoration({
+    String? hintText,
+    Widget? suffixIcon,
+  }) {
+    return InputDecoration(
+      hintText: hintText,
+      hintStyle: const TextStyle(
+        fontFamily: 'JakartaSansMedium',
+        fontSize: 14,
+        color: synergyTextMuted,
+      ),
+      filled: true,
+      fillColor: synergyBg,
+      suffixIcon: suffixIcon,
+      contentPadding: const EdgeInsets.symmetric(vertical: 15, horizontal: 14),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: synergyBorder),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: synergyBorder),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: hijau, width: 1.5),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: synergyRed),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: synergyRed, width: 1.5),
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: synergyBg,
       appBar: AppBar(
-        centerTitle: true,
-        title: const Text("Surat Izin Lembur", style: TextStyle(fontFamily: 'JakartaSansMedium')),
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.white,
+        elevation: 0,
+        title: const Text(
+          "Surat Izin Lembur",
+          style: TextStyle(
+            fontFamily: 'JakartaSansBold',
+            fontSize: 18,
+            color: synergyTextPrimary,
+          ),
+        ),
       ),
       body: BlocListener<CreateLemburCubit, CreateLemburState>(
         listener: (context, state) {
@@ -100,8 +156,6 @@ class _CreateLemburScreenState extends State<CreateLemburScreen> {
           }
           if (state is CreateLemburLoaded) {
             Navigator.of(context).pop();
-            var data = state.json;
-            var statusCode = state.statusCode;
             MyDialog.dialogSuccess(context, 'Successfully', onPressedOk: () {
               Navigator.of(context).pop();
               BlocProvider.of<GetLemburCubit>(context).getLembur(context);
@@ -111,138 +165,256 @@ class _CreateLemburScreenState extends State<CreateLemburScreen> {
         child: SafeArea(
           top: false,
           child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.only(left: 24.0, right: 24.0),
-            child: Form(
-              key: formkey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const AutoSizeText("Tanggal Pembuatan", maxLines: 1, style: TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 16)),
-                  const SizedBox(height: 12),
-                  CustomField(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+            child: Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: synergyBorder),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF111126).withOpacity(0.04),
+                    blurRadius: 16,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: Form(
+                key: formkey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: synergyPurpleLight,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Icon(Icons.more_time_rounded, size: 20, color: synergyPurple),
+                        ),
+                        const SizedBox(width: 12),
+                        const Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              "Detail Pengajuan",
+                              style: TextStyle(
+                                fontFamily: 'JakartaSansBold',
+                                fontSize: 16,
+                                color: synergyTextPrimary,
+                              ),
+                            ),
+                            Text(
+                              "Lengkapi jadwal dan kategori lembur",
+                              style: TextStyle(
+                                fontFamily: 'JakartaSansMedium',
+                                fontSize: 12,
+                                color: synergyTextMuted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    const Text(
+                      "Tanggal Pembuatan",
+                      style: TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 13, color: synergyTextPrimary),
+                    ),
+                    const SizedBox(height: 8),
+                    TextFormField(
                       readOnly: true,
                       controller: controllerTanggal,
                       onTap: pickdate,
-                      suffixIcon: const Icon(FontAwesomeIcons.calendar),
-                      textstyle: const TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 14)),
-                  const SizedBox(height: 20),
-                  const AutoSizeText("Pilih Jam Mulai", maxLines: 1, style: TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 16)),
-                  const SizedBox(height: 12),
-                  CustomField(
-                      readOnly: true,
-                      onTap: pilihJamMulai,
-                      controller: controllerJamMulai,
-                      suffixIcon: const Icon(FontAwesomeIcons.clock),
-                      textstyle: const TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 14),
-                      messageError: "Kolom tidak boleh kosong"),
-                  const SizedBox(height: 20),
-                  const AutoSizeText("Pilih Jam Selesai", maxLines: 1, style: TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 16)),
-                  const SizedBox(height: 12),
-                  CustomField(
-                      readOnly: true,
-                      onTap: pilihJamSelesai,
-                      controller: controllerJamSelesai,
-                      suffixIcon: const Icon(FontAwesomeIcons.clock),
-                      textstyle: const TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 14),
-                      messageError: "Kolom tidak boleh kosong"),
-                  const SizedBox(height: 20),
-                  const AutoSizeText("Pilih Jenis Lembur", maxLines: 1, style: TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 16)),
-                  const SizedBox(height: 12),
-                  DropdownButtonFormField(
-                    hint: const Text("Jenis Lembur"),
-                    borderRadius: BorderRadius.circular(10),
-                    isExpanded: true,
-                    decoration: InputDecoration(
-                      errorBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: merah, strokeAlign: 20),
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: BorderSide(color: Colors.grey.withOpacity(0.8), width: 2),
+                      style: const TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 14, color: synergyTextPrimary),
+                      decoration: _inputDecoration(
+                        hintText: "Pilih tanggal",
+                        suffixIcon: const Icon(Icons.calendar_today_rounded, size: 18, color: synergyPurple),
                       ),
                     ),
-                    value: valuejenis,
-                    items: jenisLembur.map((e) {
-                      return DropdownMenuItem(
-                        value: e['value'],
-                        child: Text(e['name']),
-                      );
-                    }).toList(),
-                    onChanged: (value) {
-                      setState(() {
-                        valuejenis = value;
-                      });
-                    },
-                    validator: (value) {
-                      if (value == null || value.toString().isEmpty) {
-                        return 'Please select an option';
-                      }
-                      return null; // If validation is passed
-                    },
-                  ),
-                  const SizedBox(height: 20),
-                  const AutoSizeText("Pilih Kategori Lembur", maxLines: 1, style: TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 16)),
-                  const SizedBox(height: 12),
-                  DropdownButtonFormField(
-                    hint: const Text("Kategori Lembur"),
-                    borderRadius: BorderRadius.circular(10),
-                    isExpanded: true,
-                    decoration: InputDecoration(
-                      errorBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: merah, strokeAlign: 20),
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: BorderSide(color: Colors.grey.withOpacity(0.8), width: 2),
-                      ),
+                    const SizedBox(height: 18),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                "Jam Mulai",
+                                style: TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 13, color: synergyTextPrimary),
+                              ),
+                              const SizedBox(height: 8),
+                              TextFormField(
+                                readOnly: true,
+                                onTap: pilihJamMulai,
+                                controller: controllerJamMulai,
+                                style: const TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 14, color: synergyTextPrimary),
+                                decoration: _inputDecoration(
+                                  hintText: "00:00",
+                                  suffixIcon: const Icon(Icons.access_time_rounded, size: 18, color: synergyPurple),
+                                ),
+                                validator: (value) {
+                                  if (value == null || value.isEmpty) {
+                                    return "Wajib diisi";
+                                  }
+                                  return null;
+                                },
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                "Jam Selesai",
+                                style: TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 13, color: synergyTextPrimary),
+                              ),
+                              const SizedBox(height: 8),
+                              TextFormField(
+                                readOnly: true,
+                                onTap: pilihJamSelesai,
+                                controller: controllerJamSelesai,
+                                style: const TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 14, color: synergyTextPrimary),
+                                decoration: _inputDecoration(
+                                  hintText: "00:00",
+                                  suffixIcon: const Icon(Icons.access_time_rounded, size: 18, color: synergyPurple),
+                                ),
+                                validator: (value) {
+                                  if (value == null || value.isEmpty) {
+                                    return "Wajib diisi";
+                                  }
+                                  return null;
+                                },
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                    value: valueKategori,
-                    items: kategoriLembur.map((e) {
-                      return DropdownMenuItem(
-                        value: e['value'],
-                        child: Text(e['name']),
-                      );
-                    }).toList(),
-                    onChanged: (value) {
-                      setState(() {
-                        valueKategori = value;
-                      });
-                    },
-                    validator: (value) {
-                      if (value == null || value.toString().isEmpty) {
-                        return 'Please select an option';
-                      }
-                      return null; // If validation is passed
-                    },
-                  ),
-                  const SizedBox(height: 20),
-                  const AutoSizeText("Keterangan", maxLines: 1, style: TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 16)),
-                  const SizedBox(height: 12),
-                  CustomField(
+                    const SizedBox(height: 18),
+                    const Text(
+                      "Jenis Lembur",
+                      style: TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 13, color: synergyTextPrimary),
+                    ),
+                    const SizedBox(height: 8),
+                    DropdownButtonFormField(
+                      hint: const Text(
+                        "Pilih Jenis Lembur",
+                        style: TextStyle(fontFamily: 'JakartaSansMedium', fontSize: 14, color: synergyTextMuted),
+                      ),
+                      borderRadius: BorderRadius.circular(14),
+                      isExpanded: true,
+                      decoration: _inputDecoration(),
+                      value: valuejenis,
+                      items: jenisLembur.map((e) {
+                        return DropdownMenuItem(
+                          value: e['value'],
+                          child: Text(
+                            e['name'],
+                            style: const TextStyle(fontFamily: 'JakartaSansMedium', fontSize: 14, color: synergyTextPrimary),
+                          ),
+                        );
+                      }).toList(),
+                      onChanged: (value) {
+                        setState(() {
+                          valuejenis = value;
+                        });
+                      },
+                      validator: (value) {
+                        if (value == null || value.toString().isEmpty) {
+                          return 'Jenis lembur wajib dipilih';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 18),
+                    const Text(
+                      "Kategori Lembur",
+                      style: TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 13, color: synergyTextPrimary),
+                    ),
+                    const SizedBox(height: 8),
+                    DropdownButtonFormField(
+                      hint: const Text(
+                        "Pilih Kategori Lembur",
+                        style: TextStyle(fontFamily: 'JakartaSansMedium', fontSize: 14, color: synergyTextMuted),
+                      ),
+                      borderRadius: BorderRadius.circular(14),
+                      isExpanded: true,
+                      decoration: _inputDecoration(),
+                      value: valueKategori,
+                      items: kategoriLembur.map((e) {
+                        return DropdownMenuItem(
+                          value: e['value'],
+                          child: Text(
+                            e['name'],
+                            style: const TextStyle(fontFamily: 'JakartaSansMedium', fontSize: 14, color: synergyTextPrimary),
+                          ),
+                        );
+                      }).toList(),
+                      onChanged: (value) {
+                        setState(() {
+                          valueKategori = value;
+                        });
+                      },
+                      validator: (value) {
+                        if (value == null || value.toString().isEmpty) {
+                          return 'Kategori lembur wajib dipilih';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 18),
+                    const Text(
+                      "Keterangan",
+                      style: TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 13, color: synergyTextPrimary),
+                    ),
+                    const SizedBox(height: 8),
+                    TextFormField(
                       controller: controllerKeterangan,
-                      maxline: 3,
-                      textstyle: const TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 14),
-                      messageError: "Kolom tidak boleh kosong"),
-                  const SizedBox(height: 40),
-                  SizedBox(
-                    width: MediaQuery.of(context).size.width,
-                    height: 50,
-                    child: CustomButton2(
-                      onTap: submit,
-                      text: "Submit",
-                      backgroundColor: hijauTeal1,
-                      textStyle: const TextStyle(color: whiteCustom, fontSize: 20, fontFamily: 'JakartaSansSemiBold'),
-                      roundedRectangleBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      maxLines: 3,
+                      style: const TextStyle(fontFamily: 'JakartaSansMedium', fontSize: 14, color: synergyTextPrimary),
+                      decoration: _inputDecoration(hintText: "Tambahkan keterangan lembur"),
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) {
+                          return "Kolom tidak boleh kosong";
+                        }
+                        return null;
+                      },
                     ),
-                  )
-                ],
+                    const SizedBox(height: 24),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 52,
+                      child: ElevatedButton(
+                        onPressed: submit,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: hijau,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        ),
+                        child: const Text(
+                          "Kirim Pengajuan",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontFamily: 'JakartaSansBold',
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
         ),
       ),
     );
