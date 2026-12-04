@@ -47,46 +47,6 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  InputDecoration _inputDecoration({
-    required String hintText,
-    required IconData prefixIcon,
-    Widget? suffixIcon,
-  }) {
-    return InputDecoration(
-      hintText: hintText,
-      hintStyle: const TextStyle(
-        fontFamily: 'JakartaSansMedium',
-        fontSize: 14,
-        color: synergyTextMuted,
-      ),
-      filled: true,
-      fillColor: synergyBg,
-      prefixIcon: Icon(prefixIcon, size: 20, color: synergyTextMuted),
-      suffixIcon: suffixIcon,
-      contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 14),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: synergyBorder),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: synergyBorder),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: hijau, width: 1.5),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: synergyRed),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: synergyRed, width: 1.5),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -240,7 +200,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     fontSize: 14,
                                     color: synergyTextPrimary,
                                   ),
-                                  decoration: _inputDecoration(
+                                  decoration: synergyInputDecoration(
                                     hintText: "Masukan email anda",
                                     prefixIcon: Icons.email_outlined,
                                   ),
@@ -272,7 +232,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     fontSize: 14,
                                     color: synergyTextPrimary,
                                   ),
-                                  decoration: _inputDecoration(
+                                  decoration: synergyInputDecoration(
                                     hintText: "Masukan password anda",
                                     prefixIcon: Icons.lock_outline_rounded,
                                     suffixIcon: IconButton(

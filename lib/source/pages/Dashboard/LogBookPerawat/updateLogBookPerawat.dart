@@ -60,44 +60,6 @@ class _UpdateLogBookPerawatScreenState extends State<UpdateLogBookPerawatScreen>
     super.dispose();
   }
 
-  InputDecoration _inputDecoration({
-    String? hintText,
-    Widget? suffixIcon,
-  }) {
-    return InputDecoration(
-      hintText: hintText,
-      hintStyle: const TextStyle(
-        fontFamily: 'JakartaSansMedium',
-        fontSize: 14,
-        color: synergyTextMuted,
-      ),
-      filled: true,
-      fillColor: synergyBg,
-      suffixIcon: suffixIcon,
-      contentPadding: const EdgeInsets.symmetric(vertical: 15, horizontal: 14),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: synergyBorder),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: synergyBorder),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: hijau, width: 1.5),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: synergyRed),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: synergyRed, width: 1.5),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -211,7 +173,7 @@ class _UpdateLogBookPerawatScreenState extends State<UpdateLogBookPerawatScreen>
                       controller: controllerTanggal,
                       onTap: pickdate,
                       style: const TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 14, color: synergyTextPrimary),
-                      decoration: _inputDecoration(
+                      decoration: synergyInputDecoration(
                         hintText: "Pilih tanggal",
                         suffixIcon: const Icon(Icons.calendar_today_rounded, size: 18, color: synergyPurple),
                       ),
@@ -242,7 +204,7 @@ class _UpdateLogBookPerawatScreenState extends State<UpdateLogBookPerawatScreen>
                         if (state is MasterLogBookLoading || state is MasterLogBookLoaded == false) {
                           return TextFormField(
                             readOnly: true,
-                            decoration: _inputDecoration(hintText: "Memuat kategori..."),
+                            decoration: synergyInputDecoration(hintText: "Memuat kategori..."),
                           );
                         }
                         var data = (state as MasterLogBookLoaded).model;
@@ -250,7 +212,7 @@ class _UpdateLogBookPerawatScreenState extends State<UpdateLogBookPerawatScreen>
                           popupProps: const PopupProps.menu(showSearchBox: true, fit: FlexFit.loose),
                           items: data!.dataMaster!.map((e) => e.namaLog).toList(),
                           dropdownDecoratorProps: DropDownDecoratorProps(
-                            dropdownSearchDecoration: _inputDecoration(hintText: "Pilih Kategori"),
+                            dropdownSearchDecoration: synergyInputDecoration(hintText: "Pilih Kategori"),
                           ),
                           selectedItem: selectedvaluemaster,
                           onChanged: (value) {
@@ -279,7 +241,7 @@ class _UpdateLogBookPerawatScreenState extends State<UpdateLogBookPerawatScreen>
                                 controller: controllerJumlah,
                                 textInputAction: TextInputAction.next,
                                 style: const TextStyle(fontFamily: 'JakartaSansMedium', fontSize: 14, color: synergyTextPrimary),
-                                decoration: _inputDecoration(hintText: "Contoh: 1"),
+                                decoration: synergyInputDecoration(hintText: "Contoh: 1"),
                                 validator: (value) {
                                   if (value == null || value.trim().isEmpty) {
                                     return "Wajib diisi";
@@ -307,7 +269,7 @@ class _UpdateLogBookPerawatScreenState extends State<UpdateLogBookPerawatScreen>
                                 ),
                                 borderRadius: BorderRadius.circular(14),
                                 isExpanded: true,
-                                decoration: _inputDecoration(),
+                                decoration: synergyInputDecoration(),
                                 value: valuejenis,
                                 items: jenislogbook.map((e) {
                                   return DropdownMenuItem(
@@ -345,7 +307,7 @@ class _UpdateLogBookPerawatScreenState extends State<UpdateLogBookPerawatScreen>
                       controller: controllerKeterangan,
                       maxLines: 3,
                       style: const TextStyle(fontFamily: 'JakartaSansMedium', fontSize: 14, color: synergyTextPrimary),
-                      decoration: _inputDecoration(hintText: "Tambahkan keterangan singkat"),
+                      decoration: synergyInputDecoration(hintText: "Tambahkan keterangan singkat"),
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
                           return "Kolom tidak boleh kosong";

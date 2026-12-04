@@ -67,45 +67,9 @@ class _PelatihanScreenState extends State<PelatihanScreen> {
               );
             }
             if (state is PelatihanFailed) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 60,
-                        height: 60,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFFFEE2E2),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(Icons.error_outline_rounded, size: 30, color: synergyRed),
-                      ),
-                      const SizedBox(height: 12),
-                      const Text(
-                        "This user does not have access.",
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontFamily: 'JakartaSansMedium',
-                          fontSize: 14,
-                          color: synergyTextMuted,
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      ElevatedButton(
-                        onPressed: _refresh,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: hijau,
-                          foregroundColor: Colors.white,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        ),
-                        child: const Text("Coba Lagi", style: TextStyle(fontFamily: 'JakartaSansSemiBold')),
-                      ),
-                    ],
-                  ),
-                ),
+              return SynergyErrorState(
+                message: "This user does not have access.",
+                onRetry: _refresh,
               );
             }
             if (state is PelatihanLoaded == false) {
@@ -117,50 +81,13 @@ class _PelatihanScreenState extends State<PelatihanScreen> {
             final list = data!.dataPelatihan!.where((e) => e.idPegawai == idPegawai && e.pelatihan != null).toList();
 
             if (list.isEmpty) {
-              return Center(
+              return const Center(
                 child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: synergyBorder),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 56,
-                          height: 56,
-                          decoration: const BoxDecoration(
-                            color: synergyPurpleLight,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(Icons.school_rounded, size: 28, color: synergyPurple),
-                        ),
-                        const SizedBox(height: 12),
-                        const Text(
-                          "Belum ada data pelatihan",
-                          style: TextStyle(
-                            fontFamily: 'JakartaSansBold',
-                            fontSize: 15,
-                            color: synergyTextPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        const Text(
-                          "Daftar pelatihan yang Anda ikuti akan tampil di sini",
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontFamily: 'JakartaSansMedium',
-                            fontSize: 12,
-                            color: synergyTextMuted,
-                          ),
-                        ),
-                      ],
-                    ),
+                  padding: EdgeInsets.all(24),
+                  child: SynergyEmptyState(
+                    icon: Icons.school_rounded,
+                    title: "Belum ada data pelatihan",
+                    subtitle: "Daftar pelatihan yang Anda ikuti akan tampil di sini",
                   ),
                 ),
               );
@@ -175,76 +102,14 @@ class _PelatihanScreenState extends State<PelatihanScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(18),
-                    decoration: BoxDecoration(
-                      color: synergyPurpleLight,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: synergyPurpleLight2),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                              child: const Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  CircleAvatar(radius: 4, backgroundColor: synergyEmerald),
-                                  SizedBox(width: 6),
-                                  Text(
-                                    "RINGKASAN PELATIHAN",
-                                    style: TextStyle(
-                                      fontFamily: 'JakartaSansBold',
-                                      fontSize: 10,
-                                      letterSpacing: 0.6,
-                                      color: synergyTextPrimary,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Text(
-                              "${list.length} Pelatihan",
-                              style: const TextStyle(
-                                fontFamily: 'JakartaSansSemiBold',
-                                fontSize: 12,
-                                color: synergyPurple,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-                        Row(
-                          children: [
-                            _PelatihanSummaryItem(
-                              label: "TOTAL",
-                              value: "${list.length}",
-                              color: synergyPurple,
-                            ),
-                            Container(width: 1, height: 30, color: synergyPurpleLight2),
-                            _PelatihanSummaryItem(
-                              label: "MENGIKUTI",
-                              value: "$mengikutiCount",
-                              color: synergyEmerald,
-                            ),
-                            Container(width: 1, height: 30, color: synergyPurpleLight2),
-                            _PelatihanSummaryItem(
-                              label: "LAINNYA",
-                              value: "$lainnyaCount",
-                              color: synergyBlue,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
+                  SynergySummaryCard(
+                    title: "RINGKASAN PELATIHAN",
+                    trailingText: "${list.length} Pelatihan",
+                    metrics: [
+                      SynergySummaryMetric(label: "TOTAL", value: "${list.length}", color: synergyPurple),
+                      SynergySummaryMetric(label: "MENGIKUTI", value: "$mengikutiCount", color: synergyEmerald),
+                      SynergySummaryMetric(label: "LAINNYA", value: "$lainnyaCount", color: synergyBlue),
+                    ],
                   ),
                   const SizedBox(height: 16),
                   ...list.map(
@@ -272,46 +137,6 @@ class _PelatihanScreenState extends State<PelatihanScreen> {
             );
           },
         ),
-      ),
-    );
-  }
-}
-
-class _PelatihanSummaryItem extends StatelessWidget {
-  final String label;
-  final String value;
-  final Color color;
-
-  const _PelatihanSummaryItem({
-    required this.label,
-    required this.value,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Column(
-        children: [
-          Text(
-            value,
-            style: TextStyle(
-              fontFamily: 'JakartaSansBold',
-              fontSize: 20,
-              color: color,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style: const TextStyle(
-              fontFamily: 'JakartaSansSemiBold',
-              fontSize: 10,
-              letterSpacing: 0.5,
-              color: synergyTextMuted,
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -509,11 +334,11 @@ class _PelatihanCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          _PelatihanInfoRow(label: "Peserta", value: item.pegawai?.nama ?? "-"),
+          SynergyInfoRow(label: "Peserta", value: item.pegawai?.nama ?? "-", labelWidth: 96),
           const SizedBox(height: 6),
-          _PelatihanInfoRow(label: "Tempat", value: p.tempat ?? "-"),
+          SynergyInfoRow(label: "Tempat", value: p.tempat ?? "-", labelWidth: 96),
           const SizedBox(height: 6),
-          _PelatihanInfoRow(label: "Penyelenggara", value: p.penyelenggara ?? "-"),
+          SynergyInfoRow(label: "Penyelenggara", value: p.penyelenggara ?? "-", labelWidth: 96),
           const SizedBox(height: 6),
           Row(
             children: [
@@ -542,7 +367,7 @@ class _PelatihanCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 6),
-          _PelatihanInfoRow(label: "Deskripsi", value: p.deskripsi ?? "-"),
+          SynergyInfoRow(label: "Deskripsi", value: p.deskripsi ?? "-", labelWidth: 96),
           const SizedBox(height: 14),
           const Divider(height: 1, color: synergyBorder),
           const SizedBox(height: 12),
@@ -589,43 +414,6 @@ class _PelatihanCard extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _PelatihanInfoRow extends StatelessWidget {
-  final String label;
-  final String value;
-
-  const _PelatihanInfoRow({required this.label, required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 96,
-          child: Text(
-            label,
-            style: const TextStyle(
-              fontFamily: 'JakartaSansMedium',
-              fontSize: 12,
-              color: synergyTextMuted,
-            ),
-          ),
-        ),
-        Expanded(
-          child: Text(
-            value,
-            style: const TextStyle(
-              fontFamily: 'JakartaSansSemiBold',
-              fontSize: 13,
-              color: synergyTextPrimary,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

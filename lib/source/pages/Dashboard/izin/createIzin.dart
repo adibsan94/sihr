@@ -47,44 +47,6 @@ class _CreateIzinScreenState extends State<CreateIzinScreen> {
     super.dispose();
   }
 
-  InputDecoration _inputDecoration({
-    String? hintText,
-    Widget? suffixIcon,
-  }) {
-    return InputDecoration(
-      hintText: hintText,
-      hintStyle: const TextStyle(
-        fontFamily: 'JakartaSansMedium',
-        fontSize: 14,
-        color: synergyTextMuted,
-      ),
-      filled: true,
-      fillColor: synergyBg,
-      suffixIcon: suffixIcon,
-      contentPadding: const EdgeInsets.symmetric(vertical: 15, horizontal: 14),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: synergyBorder),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: synergyBorder),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: hijau, width: 1.5),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: synergyRed),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: synergyRed, width: 1.5),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -197,7 +159,7 @@ class _CreateIzinScreenState extends State<CreateIzinScreen> {
                       controller: controllerTanggal,
                       onTap: pickdate,
                       style: const TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 14, color: synergyTextPrimary),
-                      decoration: _inputDecoration(
+                      decoration: synergyInputDecoration(
                         hintText: "Pilih tanggal",
                         suffixIcon: const Icon(Icons.calendar_today_rounded, size: 18, color: synergyPurple),
                       ),
@@ -213,7 +175,7 @@ class _CreateIzinScreenState extends State<CreateIzinScreen> {
                         if (state is JenisIzinLoading || state is JenisIzinLoaded == false) {
                           return TextFormField(
                             readOnly: true,
-                            decoration: _inputDecoration(hintText: "Memuat kategori izin..."),
+                            decoration: synergyInputDecoration(hintText: "Memuat kategori izin..."),
                           );
                         }
                         var data = (state as JenisIzinLoaded).model;
@@ -224,7 +186,7 @@ class _CreateIzinScreenState extends State<CreateIzinScreen> {
                           ),
                           borderRadius: BorderRadius.circular(14),
                           isExpanded: true,
-                          decoration: _inputDecoration(),
+                          decoration: synergyInputDecoration(),
                           value: valueIzin,
                           items: data!.data!.map((e) {
                             return DropdownMenuItem(
@@ -259,7 +221,7 @@ class _CreateIzinScreenState extends State<CreateIzinScreen> {
                       controller: controllerAlasan,
                       textInputAction: TextInputAction.next,
                       style: const TextStyle(fontFamily: 'JakartaSansMedium', fontSize: 14, color: synergyTextPrimary),
-                      decoration: _inputDecoration(hintText: "Contoh: Keperluan keluarga"),
+                      decoration: synergyInputDecoration(hintText: "Contoh: Keperluan keluarga"),
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
                           return "Kolom tidak boleh kosong";
@@ -277,7 +239,7 @@ class _CreateIzinScreenState extends State<CreateIzinScreen> {
                       controller: controllerKeterangan,
                       maxLines: 3,
                       style: const TextStyle(fontFamily: 'JakartaSansMedium', fontSize: 14, color: synergyTextPrimary),
-                      decoration: _inputDecoration(hintText: "Tambahkan keterangan singkat"),
+                      decoration: synergyInputDecoration(hintText: "Tambahkan keterangan singkat"),
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
                           return "Kolom tidak boleh kosong";

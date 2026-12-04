@@ -81,44 +81,6 @@ class _CreateLemburScreenState extends State<CreateLemburScreen> {
     super.dispose();
   }
 
-  InputDecoration _inputDecoration({
-    String? hintText,
-    Widget? suffixIcon,
-  }) {
-    return InputDecoration(
-      hintText: hintText,
-      hintStyle: const TextStyle(
-        fontFamily: 'JakartaSansMedium',
-        fontSize: 14,
-        color: synergyTextMuted,
-      ),
-      filled: true,
-      fillColor: synergyBg,
-      suffixIcon: suffixIcon,
-      contentPadding: const EdgeInsets.symmetric(vertical: 15, horizontal: 14),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: synergyBorder),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: synergyBorder),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: hijau, width: 1.5),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: synergyRed),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: synergyRed, width: 1.5),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -231,7 +193,7 @@ class _CreateLemburScreenState extends State<CreateLemburScreen> {
                       controller: controllerTanggal,
                       onTap: pickdate,
                       style: const TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 14, color: synergyTextPrimary),
-                      decoration: _inputDecoration(
+                      decoration: synergyInputDecoration(
                         hintText: "Pilih tanggal",
                         suffixIcon: const Icon(Icons.calendar_today_rounded, size: 18, color: synergyPurple),
                       ),
@@ -253,7 +215,7 @@ class _CreateLemburScreenState extends State<CreateLemburScreen> {
                                 onTap: pilihJamMulai,
                                 controller: controllerJamMulai,
                                 style: const TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 14, color: synergyTextPrimary),
-                                decoration: _inputDecoration(
+                                decoration: synergyInputDecoration(
                                   hintText: "00:00",
                                   suffixIcon: const Icon(Icons.access_time_rounded, size: 18, color: synergyPurple),
                                 ),
@@ -282,7 +244,7 @@ class _CreateLemburScreenState extends State<CreateLemburScreen> {
                                 onTap: pilihJamSelesai,
                                 controller: controllerJamSelesai,
                                 style: const TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 14, color: synergyTextPrimary),
-                                decoration: _inputDecoration(
+                                decoration: synergyInputDecoration(
                                   hintText: "00:00",
                                   suffixIcon: const Icon(Icons.access_time_rounded, size: 18, color: synergyPurple),
                                 ),
@@ -311,7 +273,7 @@ class _CreateLemburScreenState extends State<CreateLemburScreen> {
                       ),
                       borderRadius: BorderRadius.circular(14),
                       isExpanded: true,
-                      decoration: _inputDecoration(),
+                      decoration: synergyInputDecoration(),
                       value: valuejenis,
                       items: jenisLembur.map((e) {
                         return DropdownMenuItem(
@@ -347,7 +309,7 @@ class _CreateLemburScreenState extends State<CreateLemburScreen> {
                       ),
                       borderRadius: BorderRadius.circular(14),
                       isExpanded: true,
-                      decoration: _inputDecoration(),
+                      decoration: synergyInputDecoration(),
                       value: valueKategori,
                       items: kategoriLembur.map((e) {
                         return DropdownMenuItem(
@@ -380,7 +342,7 @@ class _CreateLemburScreenState extends State<CreateLemburScreen> {
                       controller: controllerKeterangan,
                       maxLines: 3,
                       style: const TextStyle(fontFamily: 'JakartaSansMedium', fontSize: 14, color: synergyTextPrimary),
-                      decoration: _inputDecoration(hintText: "Tambahkan keterangan lembur"),
+                      decoration: synergyInputDecoration(hintText: "Tambahkan keterangan lembur"),
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
                           return "Kolom tidak boleh kosong";

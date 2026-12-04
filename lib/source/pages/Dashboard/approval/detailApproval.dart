@@ -42,44 +42,6 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
     });
   }
 
-  InputDecoration _inputDecoration({
-    String? hintText,
-    IconData? prefixIcon,
-  }) {
-    return InputDecoration(
-      hintText: hintText,
-      hintStyle: const TextStyle(
-        fontFamily: 'JakartaSansMedium',
-        fontSize: 14,
-        color: synergyTextMuted,
-      ),
-      filled: true,
-      fillColor: synergyBg,
-      prefixIcon: prefixIcon != null ? Icon(prefixIcon, size: 18, color: synergyTextMuted) : null,
-      contentPadding: const EdgeInsets.symmetric(vertical: 15, horizontal: 14),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: synergyBorder),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: synergyBorder),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: hijau, width: 1.5),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: synergyRed),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: synergyRed, width: 1.5),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -197,7 +159,7 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
                       readOnly: true,
                       controller: controllerNama,
                       style: const TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 14, color: synergyTextPrimary),
-                      decoration: _inputDecoration(prefixIcon: Icons.person_outline_rounded),
+                      decoration: synergyInputDecoration(prefixIcon: Icons.person_outline_rounded),
                       validator: (value) {
                         if (value == null || value.isEmpty) return "Kolom tidak boleh kosong";
                         return null;
@@ -213,7 +175,7 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
                       readOnly: true,
                       controller: controllerTanggal,
                       style: const TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 14, color: synergyTextPrimary),
-                      decoration: _inputDecoration(prefixIcon: Icons.calendar_today_rounded),
+                      decoration: synergyInputDecoration(prefixIcon: Icons.calendar_today_rounded),
                       validator: (value) {
                         if (value == null || value.isEmpty) return "Kolom tidak boleh kosong";
                         return null;
@@ -230,7 +192,7 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
                       controller: controllerKeterangan,
                       maxLines: 3,
                       style: const TextStyle(fontFamily: 'JakartaSansMedium', fontSize: 14, color: synergyTextPrimary),
-                      decoration: _inputDecoration(),
+                      decoration: synergyInputDecoration(),
                       validator: (value) {
                         if (value == null || value.isEmpty) return "Kolom tidak boleh kosong";
                         return null;
@@ -249,7 +211,7 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
                       ),
                       borderRadius: BorderRadius.circular(14),
                       isExpanded: true,
-                      decoration: _inputDecoration(),
+                      decoration: synergyInputDecoration(),
                       value: valueStatus,
                       items: listStatus.map((e) {
                         return DropdownMenuItem(
@@ -286,7 +248,7 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
                         controller: controllerFeedback,
                         maxLines: 4,
                         style: const TextStyle(fontFamily: 'JakartaSansMedium', fontSize: 14, color: synergyTextPrimary),
-                        decoration: _inputDecoration(hintText: "Tuliskan alasan penolakan"),
+                        decoration: synergyInputDecoration(hintText: "Tuliskan alasan penolakan"),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
                             return "Kolom tidak boleh kosong";

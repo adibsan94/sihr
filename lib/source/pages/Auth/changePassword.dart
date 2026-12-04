@@ -33,46 +33,6 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     super.dispose();
   }
 
-  InputDecoration _inputDecoration({
-    required String hintText,
-    required IconData prefixIcon,
-    Widget? suffixIcon,
-  }) {
-    return InputDecoration(
-      hintText: hintText,
-      hintStyle: const TextStyle(
-        fontFamily: 'JakartaSansMedium',
-        fontSize: 14,
-        color: synergyTextMuted,
-      ),
-      filled: true,
-      fillColor: synergyBg,
-      prefixIcon: Icon(prefixIcon, size: 20, color: synergyTextMuted),
-      suffixIcon: suffixIcon,
-      contentPadding: const EdgeInsets.symmetric(vertical: 15, horizontal: 14),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: synergyBorder),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: synergyBorder),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: hijau, width: 1.5),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: synergyRed),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: synergyRed, width: 1.5),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final data = ModalRoute.of(context)!.settings.arguments as Map;
@@ -198,7 +158,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                         fontSize: 14,
                         color: synergyTextMuted,
                       ),
-                      decoration: _inputDecoration(
+                      decoration: synergyInputDecoration(
                         hintText: "Email Anda",
                         prefixIcon: Icons.email_outlined,
                       ),
@@ -230,7 +190,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                         fontSize: 14,
                         color: synergyTextPrimary,
                       ),
-                      decoration: _inputDecoration(
+                      decoration: synergyInputDecoration(
                         hintText: "Masukan kata sandi baru",
                         prefixIcon: Icons.lock_outline_rounded,
                         suffixIcon: IconButton(

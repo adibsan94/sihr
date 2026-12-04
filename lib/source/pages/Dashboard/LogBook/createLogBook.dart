@@ -58,44 +58,6 @@ class _CreateLogBookScreenState extends State<CreateLogBookScreen> {
     super.dispose();
   }
 
-  InputDecoration _inputDecoration({
-    String? hintText,
-    Widget? suffixIcon,
-  }) {
-    return InputDecoration(
-      hintText: hintText,
-      hintStyle: const TextStyle(
-        fontFamily: 'JakartaSansMedium',
-        fontSize: 14,
-        color: synergyTextMuted,
-      ),
-      filled: true,
-      fillColor: synergyBg,
-      suffixIcon: suffixIcon,
-      contentPadding: const EdgeInsets.symmetric(vertical: 15, horizontal: 14),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: synergyBorder),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: synergyBorder),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: hijau, width: 1.5),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: synergyRed),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: synergyRed, width: 1.5),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -208,7 +170,7 @@ class _CreateLogBookScreenState extends State<CreateLogBookScreen> {
                       controller: controllerTanggal,
                       onTap: pickdate,
                       style: const TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 14, color: synergyTextPrimary),
-                      decoration: _inputDecoration(
+                      decoration: synergyInputDecoration(
                         hintText: "Pilih tanggal",
                         suffixIcon: const Icon(Icons.calendar_today_rounded, size: 18, color: synergyPurple),
                       ),
@@ -223,7 +185,7 @@ class _CreateLogBookScreenState extends State<CreateLogBookScreen> {
                       controller: controllerNamaLog,
                       textInputAction: TextInputAction.next,
                       style: const TextStyle(fontFamily: 'JakartaSansMedium', fontSize: 14, color: synergyTextPrimary),
-                      decoration: _inputDecoration(
+                      decoration: synergyInputDecoration(
                         hintText: "Contoh: Laporan Harian",
                         suffixIcon: const Icon(Icons.book_outlined, size: 18, color: synergyTextMuted),
                       ),
@@ -239,7 +201,7 @@ class _CreateLogBookScreenState extends State<CreateLogBookScreen> {
                       controller: controllerFile,
                       onTap: pickFile,
                       style: const TextStyle(fontFamily: 'JakartaSansMedium', fontSize: 13, color: synergyTextPrimary),
-                      decoration: _inputDecoration(
+                      decoration: synergyInputDecoration(
                         hintText: "Pilih file PDF",
                         suffixIcon: const Icon(Icons.upload_file_rounded, size: 19, color: synergyPurple),
                       ),
@@ -254,7 +216,7 @@ class _CreateLogBookScreenState extends State<CreateLogBookScreen> {
                       controller: controllerKeterangan,
                       maxLines: 3,
                       style: const TextStyle(fontFamily: 'JakartaSansMedium', fontSize: 14, color: synergyTextPrimary),
-                      decoration: _inputDecoration(hintText: "Tambahkan keterangan singkat"),
+                      decoration: synergyInputDecoration(hintText: "Tambahkan keterangan singkat"),
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
                           return "Kolom tidak boleh kosong";

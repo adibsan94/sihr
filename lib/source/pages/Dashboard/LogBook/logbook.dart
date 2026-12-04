@@ -79,46 +79,7 @@ class _LogBookScreenState extends State<LogBookScreen> {
                     var data = state.json;
                     var statusCode = state.statusCode;
                     String msg = statusCode == 403 ? "This user does not have access." : data['message'].toString();
-                    return Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 60,
-                              height: 60,
-                              decoration: const BoxDecoration(
-                                color: Color(0xFFFEE2E2),
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(Icons.error_outline_rounded, size: 30, color: synergyRed),
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              msg,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontFamily: 'JakartaSansMedium',
-                                fontSize: 14,
-                                color: synergyTextMuted,
-                              ),
-                            ),
-                            const SizedBox(height: 14),
-                            ElevatedButton(
-                              onPressed: _refresh,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: hijau,
-                                foregroundColor: Colors.white,
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                              ),
-                              child: const Text("Coba Lagi", style: TextStyle(fontFamily: 'JakartaSansSemiBold')),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
+                    return SynergyErrorState(message: msg, onRetry: _refresh);
                   }
                   if (state is GetLogBookLoaded == false) {
                     return const SizedBox.shrink();
@@ -195,45 +156,10 @@ class _LogBookScreenState extends State<LogBookScreen> {
                         ),
                         const SizedBox(height: 16),
                         if (list.isEmpty)
-                          Container(
-                            padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(18),
-                              border: Border.all(color: synergyBorder),
-                            ),
-                            child: Column(
-                              children: [
-                                Container(
-                                  width: 56,
-                                  height: 56,
-                                  decoration: const BoxDecoration(
-                                    color: synergyPurpleLight,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: const Icon(Icons.menu_book_rounded, size: 28, color: synergyPurple),
-                                ),
-                                const SizedBox(height: 12),
-                                const Text(
-                                  "Belum ada data log book",
-                                  style: TextStyle(
-                                    fontFamily: 'JakartaSansBold',
-                                    fontSize: 15,
-                                    color: synergyTextPrimary,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                const Text(
-                                  "Tap tombol di bawah untuk menambahkan catatan log book",
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontFamily: 'JakartaSansMedium',
-                                    fontSize: 12,
-                                    color: synergyTextMuted,
-                                  ),
-                                ),
-                              ],
-                            ),
+                          const SynergyEmptyState(
+                            icon: Icons.menu_book_rounded,
+                            title: "Belum ada data log book",
+                            subtitle: "Tap tombol di bawah untuk menambahkan catatan log book",
                           )
                         else
                           ...list.map((a) => _LogBookCard(
@@ -255,34 +181,10 @@ class _LogBookScreenState extends State<LogBookScreen> {
                 },
               ),
             ),
-            Container(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                border: Border(top: BorderSide(color: synergyBorder)),
-              ),
-              child: SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: ElevatedButton.icon(
-                  onPressed: () => Navigator.pushNamed(context, createlogbookScreen),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: hijau,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  ),
-                  icon: const Icon(Icons.add_rounded, size: 22),
-                  label: const Text(
-                    "Tambah Log Book",
-                    style: TextStyle(
-                      fontFamily: 'JakartaSansBold',
-                      fontSize: 15,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
+            SynergyBottomActionBar(
+              label: "Tambah Log Book",
+              icon: Icons.add_rounded,
+              onPressed: () => Navigator.pushNamed(context, createlogbookScreen),
             ),
           ],
         ),
@@ -369,9 +271,9 @@ class _LogBookCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          _LogBookInfoRow(label: "Karyawan", value: karyawan),
+          SynergyInfoRow(label: "Karyawan", value: karyawan),
           const SizedBox(height: 6),
-          _LogBookInfoRow(label: "Keterangan", value: keterangan),
+          SynergyInfoRow(label: "Keterangan", value: keterangan),
           const SizedBox(height: 14),
           const Divider(height: 1, color: synergyBorder),
           const SizedBox(height: 12),
@@ -416,43 +318,6 @@ class _LogBookCard extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _LogBookInfoRow extends StatelessWidget {
-  final String label;
-  final String value;
-
-  const _LogBookInfoRow({required this.label, required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 86,
-          child: Text(
-            label,
-            style: const TextStyle(
-              fontFamily: 'JakartaSansMedium',
-              fontSize: 12,
-              color: synergyTextMuted,
-            ),
-          ),
-        ),
-        Expanded(
-          child: Text(
-            value,
-            style: const TextStyle(
-              fontFamily: 'JakartaSansSemiBold',
-              fontSize: 13,
-              color: synergyTextPrimary,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

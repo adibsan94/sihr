@@ -31,53 +31,6 @@ class _ApprovalScreenState extends State<ApprovalScreen> {
     await Future.delayed(const Duration(milliseconds: 600));
   }
 
-  Widget _buildStatusPill(int status) {
-    final Color badgeBg;
-    final Color badgeFg;
-    final String badgeText;
-
-    if (status == 0) {
-      badgeBg = synergyAmberBg;
-      badgeFg = synergyAmber;
-      badgeText = "Pending";
-    } else if (status == 1) {
-      badgeBg = synergyEmeraldBg;
-      badgeFg = synergyEmerald;
-      badgeText = "ACC Kepala";
-    } else if (status == 2) {
-      badgeBg = const Color(0xFFFEE2E2);
-      badgeFg = synergyRed;
-      badgeText = "Rejected";
-    } else {
-      badgeBg = synergyBlueBg;
-      badgeFg = synergyBlue;
-      badgeText = "ACC HRD";
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: badgeBg,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          CircleAvatar(radius: 3.5, backgroundColor: badgeFg),
-          const SizedBox(width: 6),
-          Text(
-            badgeText,
-            style: TextStyle(
-              fontFamily: 'JakartaSansBold',
-              fontSize: 11,
-              color: badgeFg,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildSummaryCard({
     required String title,
     required int total,
@@ -85,64 +38,14 @@ class _ApprovalScreenState extends State<ApprovalScreen> {
     required int approved,
     required int rejected,
   }) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: synergyPurpleLight,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: synergyPurpleLight2),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const CircleAvatar(radius: 4, backgroundColor: synergyEmerald),
-                    const SizedBox(width: 6),
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        fontFamily: 'JakartaSansBold',
-                        fontSize: 10,
-                        letterSpacing: 0.6,
-                        color: synergyTextPrimary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Text(
-                "$total Pengajuan",
-                style: const TextStyle(
-                  fontFamily: 'JakartaSansSemiBold',
-                  fontSize: 12,
-                  color: synergyPurple,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              _ApprovalSummaryItem(label: "PENDING", value: "$pending", color: synergyAmber),
-              Container(width: 1, height: 30, color: synergyPurpleLight2),
-              _ApprovalSummaryItem(label: "DISETUJUI", value: "$approved", color: synergyEmerald),
-              Container(width: 1, height: 30, color: synergyPurpleLight2),
-              _ApprovalSummaryItem(label: "DITOLAK", value: "$rejected", color: synergyRed),
-            ],
-          ),
-        ],
-      ),
+    return SynergySummaryCard(
+      title: title,
+      trailingText: "$total Pengajuan",
+      metrics: [
+        SynergySummaryMetric(label: "PENDING", value: "$pending", color: synergyAmber),
+        SynergySummaryMetric(label: "DISETUJUI", value: "$approved", color: synergyEmerald),
+        SynergySummaryMetric(label: "DITOLAK", value: "$rejected", color: synergyRed),
+      ],
     );
   }
 
@@ -150,47 +53,10 @@ class _ApprovalScreenState extends State<ApprovalScreen> {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: synergyBorder),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 56,
-                height: 56,
-                decoration: const BoxDecoration(
-                  color: synergyPurpleLight,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(icon, size: 28, color: synergyPurple),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontFamily: 'JakartaSansBold',
-                  fontSize: 15,
-                  color: synergyTextPrimary,
-                ),
-              ),
-              const SizedBox(height: 4),
-              const Text(
-                "Pengajuan yang perlu persetujuan akan tampil di sini",
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: 'JakartaSansMedium',
-                  fontSize: 12,
-                  color: synergyTextMuted,
-                ),
-              ),
-            ],
-          ),
+        child: SynergyEmptyState(
+          icon: icon,
+          title: title,
+          subtitle: "Pengajuan yang perlu persetujuan akan tampil di sini",
         ),
       ),
     );
@@ -301,7 +167,7 @@ class _ApprovalScreenState extends State<ApprovalScreen> {
                   icon: Icons.event_available_rounded,
                   title: a.pegawai?.nama ?? "-",
                   subtitle: jenisCuti,
-                  statusPill: _buildStatusPill(a.status ?? 0),
+                  statusPill: SynergyStatusPill.fromApprovalStatus(a.status ?? 0),
                   leftMetricLabel: "TGL MULAI CUTI",
                   leftMetricValue: tglMulai,
                   rightMetricLabel: "TGL SELESAI CUTI",
@@ -392,7 +258,7 @@ class _ApprovalScreenState extends State<ApprovalScreen> {
                   icon: Icons.access_time_filled_rounded,
                   title: a.pegawai?.nama ?? "-",
                   subtitle: tglPengajuan,
-                  statusPill: _buildStatusPill(a.status ?? 0),
+                  statusPill: SynergyStatusPill.fromApprovalStatus(a.status ?? 0),
                   leftMetricLabel: "JAM LEMBUR",
                   leftMetricValue: jam,
                   rightMetricLabel: "TOTAL JAM",
@@ -482,7 +348,7 @@ class _ApprovalScreenState extends State<ApprovalScreen> {
                   icon: Icons.event_note_rounded,
                   title: a.pegawai?.nama ?? "-",
                   subtitle: tglPengajuan,
-                  statusPill: _buildStatusPill(a.status ?? 0),
+                  statusPill: SynergyStatusPill.fromApprovalStatus(a.status ?? 0),
                   leftMetricLabel: "TGL PENGAJUAN",
                   leftMetricValue: tglPengajuan,
                   rightMetricLabel: "ALASAN",
@@ -574,31 +440,6 @@ class _ApprovalScreenState extends State<ApprovalScreen> {
             izinView(context),
           ]),
         ),
-      ),
-    );
-  }
-}
-
-class _ApprovalSummaryItem extends StatelessWidget {
-  final String label;
-  final String value;
-  final Color color;
-
-  const _ApprovalSummaryItem({
-    required this.label,
-    required this.value,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Column(
-        children: [
-          Text(value, style: TextStyle(fontFamily: 'JakartaSansBold', fontSize: 20, color: color)),
-          const SizedBox(height: 2),
-          Text(label, style: const TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 10, letterSpacing: 0.5, color: synergyTextMuted)),
-        ],
       ),
     );
   }

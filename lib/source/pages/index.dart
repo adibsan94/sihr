@@ -64,6 +64,7 @@ import 'package:sihr/source/widget/customButton2.dart';
 import 'package:sihr/source/widget/customDialog.dart';
 import 'package:sihr/source/widget/customField.dart';
 import 'package:sihr/source/widget/skeleton.dart';
+import 'package:sihr/source/widget/synergyComponents.dart';
 import 'package:sihr/source/widget/widgetCardHome.dart';
 import 'package:sihr/source/widget/widgetMenu.dart';
 import 'package:url_launcher/url_launcher.dart';

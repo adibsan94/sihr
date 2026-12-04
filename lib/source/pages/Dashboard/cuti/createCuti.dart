@@ -100,44 +100,6 @@ class _CreateCutiScreenState extends State<CreateCutiScreen> {
     super.dispose();
   }
 
-  InputDecoration _inputDecoration({
-    String? hintText,
-    Widget? suffixIcon,
-  }) {
-    return InputDecoration(
-      hintText: hintText,
-      hintStyle: const TextStyle(
-        fontFamily: 'JakartaSansMedium',
-        fontSize: 14,
-        color: synergyTextMuted,
-      ),
-      filled: true,
-      fillColor: synergyBg,
-      suffixIcon: suffixIcon,
-      contentPadding: const EdgeInsets.symmetric(vertical: 15, horizontal: 14),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: synergyBorder),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: synergyBorder),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: hijau, width: 1.5),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: synergyRed),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: synergyRed, width: 1.5),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -250,7 +212,7 @@ class _CreateCutiScreenState extends State<CreateCutiScreen> {
                         if (state is JenisCutiLoading || state is JenisCutiLoaded == false) {
                           return TextFormField(
                             readOnly: true,
-                            decoration: _inputDecoration(hintText: "Memuat kategori cuti..."),
+                            decoration: synergyInputDecoration(hintText: "Memuat kategori cuti..."),
                           );
                         }
                         var data = (state as JenisCutiLoaded).model;
@@ -261,7 +223,7 @@ class _CreateCutiScreenState extends State<CreateCutiScreen> {
                           ),
                           borderRadius: BorderRadius.circular(14),
                           isExpanded: true,
-                          decoration: _inputDecoration(),
+                          decoration: synergyInputDecoration(),
                           value: valueCuti,
                           items: data!.data!.map((e) {
                             return DropdownMenuItem(
@@ -303,7 +265,7 @@ class _CreateCutiScreenState extends State<CreateCutiScreen> {
                                 onTap: pilihtglMulai,
                                 controller: controllerTglMulai,
                                 style: const TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 13, color: synergyTextPrimary),
-                                decoration: _inputDecoration(
+                                decoration: synergyInputDecoration(
                                   hintText: "Pilih tanggal",
                                   suffixIcon: const Icon(Icons.calendar_today_rounded, size: 17, color: synergyPurple),
                                 ),
@@ -332,7 +294,7 @@ class _CreateCutiScreenState extends State<CreateCutiScreen> {
                                 onTap: pilihtglSelesai,
                                 controller: controllerTglSelesai,
                                 style: const TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 13, color: synergyTextPrimary),
-                                decoration: _inputDecoration(
+                                decoration: synergyInputDecoration(
                                   hintText: "Pilih tanggal",
                                   suffixIcon: const Icon(Icons.calendar_today_rounded, size: 17, color: synergyPurple),
                                 ),
@@ -358,7 +320,7 @@ class _CreateCutiScreenState extends State<CreateCutiScreen> {
                       controller: controllerKeterangan,
                       maxLines: 3,
                       style: const TextStyle(fontFamily: 'JakartaSansMedium', fontSize: 14, color: synergyTextPrimary),
-                      decoration: _inputDecoration(hintText: "Tambahkan keterangan cuti"),
+                      decoration: synergyInputDecoration(hintText: "Tambahkan keterangan cuti"),
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
                           return "Kolom tidak boleh kosong";

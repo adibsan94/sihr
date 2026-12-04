@@ -75,46 +75,7 @@ class _LogBookPerawatScreenState extends State<LogBookPerawatScreen> {
                     var data = state.json;
                     var statusCode = state.statusCode;
                     String msg = statusCode == 403 ? "This user does not have access." : data['message'].toString();
-                    return Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 60,
-                              height: 60,
-                              decoration: const BoxDecoration(
-                                color: Color(0xFFFEE2E2),
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(Icons.error_outline_rounded, size: 30, color: synergyRed),
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              msg,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontFamily: 'JakartaSansMedium',
-                                fontSize: 14,
-                                color: synergyTextMuted,
-                              ),
-                            ),
-                            const SizedBox(height: 14),
-                            ElevatedButton(
-                              onPressed: _refresh,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: hijau,
-                                foregroundColor: Colors.white,
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                              ),
-                              child: const Text("Coba Lagi", style: TextStyle(fontFamily: 'JakartaSansSemiBold')),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
+                    return SynergyErrorState(message: msg, onRetry: _refresh);
                   }
                   if (state is GetLogBookPerawatLoaded == false) {
                     return const SizedBox.shrink();
@@ -139,89 +100,39 @@ class _LogBookPerawatScreenState extends State<LogBookPerawatScreen> {
                     child: ListView(
                       padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
                       children: [
-                        Container(
-                          padding: const EdgeInsets.all(18),
-                          decoration: BoxDecoration(
-                            color: synergyPurpleLight,
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: synergyPurpleLight2),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(999),
-                                    ),
-                                    child: const Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        CircleAvatar(radius: 4, backgroundColor: synergyEmerald),
-                                        SizedBox(width: 6),
-                                        Text(
-                                          "RINGKASAN LOG BOOK",
-                                          style: TextStyle(
-                                            fontFamily: 'JakartaSansBold',
-                                            fontSize: 10,
-                                            letterSpacing: 0.6,
-                                            color: synergyTextPrimary,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  Text(
-                                    "${allList.length} Catatan",
-                                    style: const TextStyle(
-                                      fontFamily: 'JakartaSansSemiBold',
-                                      fontSize: 12,
-                                      color: synergyPurple,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 16),
-                              Row(
-                                children: [
-                                  _LogBookPerawatSummaryItem(label: "PENDING", value: "$pendingCount", color: synergyAmber),
-                                  Container(width: 1, height: 30, color: synergyPurpleLight2),
-                                  _LogBookPerawatSummaryItem(label: "VERIFIED", value: "$verifiedCount", color: synergyEmerald),
-                                  Container(width: 1, height: 30, color: synergyPurpleLight2),
-                                  _LogBookPerawatSummaryItem(label: "REJECTED", value: "$rejectedCount", color: synergyRed),
-                                ],
-                              ),
-                            ],
-                          ),
+                        SynergySummaryCard(
+                          title: "RINGKASAN LOG BOOK",
+                          trailingText: "${allList.length} Catatan",
+                          metrics: [
+                            SynergySummaryMetric(label: "PENDING", value: "$pendingCount", color: synergyAmber),
+                            SynergySummaryMetric(label: "VERIFIED", value: "$verifiedCount", color: synergyEmerald),
+                            SynergySummaryMetric(label: "REJECTED", value: "$rejectedCount", color: synergyRed),
+                          ],
                         ),
                         const SizedBox(height: 14),
                         SingleChildScrollView(
                           scrollDirection: Axis.horizontal,
                           child: Row(
                             children: [
-                              _LogBookPerawatFilterPill(
+                              SynergyFilterPill(
                                 label: "Semua (${allList.length})",
                                 selected: _selectedFilter == -1,
                                 onTap: () => setState(() => _selectedFilter = -1),
                               ),
                               const SizedBox(width: 8),
-                              _LogBookPerawatFilterPill(
+                              SynergyFilterPill(
                                 label: "Pending ($pendingCount)",
                                 selected: _selectedFilter == 0,
                                 onTap: () => setState(() => _selectedFilter = 0),
                               ),
                               const SizedBox(width: 8),
-                              _LogBookPerawatFilterPill(
+                              SynergyFilterPill(
                                 label: "Verified ($verifiedCount)",
                                 selected: _selectedFilter == 1,
                                 onTap: () => setState(() => _selectedFilter = 1),
                               ),
                               const SizedBox(width: 8),
-                              _LogBookPerawatFilterPill(
+                              SynergyFilterPill(
                                 label: "Rejected ($rejectedCount)",
                                 selected: _selectedFilter == 2,
                                 onTap: () => setState(() => _selectedFilter = 2),
@@ -231,45 +142,10 @@ class _LogBookPerawatScreenState extends State<LogBookPerawatScreen> {
                         ),
                         const SizedBox(height: 16),
                         if (filteredList.isEmpty)
-                          Container(
-                            padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(18),
-                              border: Border.all(color: synergyBorder),
-                            ),
-                            child: Column(
-                              children: [
-                                Container(
-                                  width: 56,
-                                  height: 56,
-                                  decoration: const BoxDecoration(
-                                    color: synergyPurpleLight,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: const Icon(Icons.menu_book_rounded, size: 28, color: synergyPurple),
-                                ),
-                                const SizedBox(height: 12),
-                                const Text(
-                                  "Belum ada data log book",
-                                  style: TextStyle(
-                                    fontFamily: 'JakartaSansBold',
-                                    fontSize: 15,
-                                    color: synergyTextPrimary,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                const Text(
-                                  "Tap tombol di bawah untuk menambahkan catatan log book",
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontFamily: 'JakartaSansMedium',
-                                    fontSize: 12,
-                                    color: synergyTextMuted,
-                                  ),
-                                ),
-                              ],
-                            ),
+                          const SynergyEmptyState(
+                            icon: Icons.menu_book_rounded,
+                            title: "Belum ada data log book",
+                            subtitle: "Tap tombol di bawah untuk menambahkan catatan log book",
                           )
                         else
                           ...filteredList.map((a) => _LogBookPerawatCard(
@@ -293,89 +169,12 @@ class _LogBookPerawatScreenState extends State<LogBookPerawatScreen> {
                 },
               ),
             ),
-            Container(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                border: Border(top: BorderSide(color: synergyBorder)),
-              ),
-              child: SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: ElevatedButton.icon(
-                  onPressed: () => Navigator.pushNamed(context, createlogbookPerawatScreen),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: hijau,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  ),
-                  icon: const Icon(Icons.add_rounded, size: 22),
-                  label: const Text(
-                    "Tambah Log Book",
-                    style: TextStyle(
-                      fontFamily: 'JakartaSansBold',
-                      fontSize: 15,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
+            SynergyBottomActionBar(
+              label: "Tambah Log Book",
+              icon: Icons.add_rounded,
+              onPressed: () => Navigator.pushNamed(context, createlogbookPerawatScreen),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _LogBookPerawatSummaryItem extends StatelessWidget {
-  final String label;
-  final String value;
-  final Color color;
-
-  const _LogBookPerawatSummaryItem({required this.label, required this.value, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Column(
-        children: [
-          Text(value, style: TextStyle(fontFamily: 'JakartaSansBold', fontSize: 20, color: color)),
-          const SizedBox(height: 2),
-          Text(label, style: const TextStyle(fontFamily: 'JakartaSansSemiBold', fontSize: 10, letterSpacing: 0.5, color: synergyTextMuted)),
-        ],
-      ),
-    );
-  }
-}
-
-class _LogBookPerawatFilterPill extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _LogBookPerawatFilterPill({required this.label, required this.selected, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(999),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: selected ? hijau : Colors.white,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: selected ? hijau : synergyBorder),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontFamily: selected ? 'JakartaSansBold' : 'JakartaSansMedium',
-            fontSize: 12,
-            color: selected ? Colors.white : synergyTextMuted,
-          ),
         ),
       ),
     );
@@ -391,23 +190,6 @@ class _LogBookPerawatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final int status = item.status ?? 0;
-    final Color badgeBg;
-    final Color badgeFg;
-    final String badgeText;
-
-    if (status == 0) {
-      badgeBg = synergyAmberBg;
-      badgeFg = synergyAmber;
-      badgeText = "Pending";
-    } else if (status == 1) {
-      badgeBg = synergyEmeraldBg;
-      badgeFg = synergyEmerald;
-      badgeText = "Verified";
-    } else {
-      badgeBg = const Color(0xFFFEE2E2);
-      badgeFg = synergyRed;
-      badgeText = "Rejected";
-    }
 
     final String namaLog = item.mlogbook?.namaLog ?? "-";
     final String tgl = item.tanggal != null ? formatDate(item.tanggal!) : "-";
@@ -479,28 +261,7 @@ class _LogBookPerawatCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                  color: badgeBg,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CircleAvatar(radius: 3.5, backgroundColor: badgeFg),
-                    const SizedBox(width: 6),
-                    Text(
-                      badgeText,
-                      style: TextStyle(
-                        fontFamily: 'JakartaSansBold',
-                        fontSize: 11,
-                        color: badgeFg,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              SynergyStatusPill.fromApprovalStatus(status, status1Label: "Verified"),
             ],
           ),
           const SizedBox(height: 14),
@@ -543,9 +304,9 @@ class _LogBookPerawatCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          _LogBookInfoRow(label: "Karyawan", value: karyawan),
+          SynergyInfoRow(label: "Karyawan", value: karyawan),
           const SizedBox(height: 6),
-          _LogBookInfoRow(label: "Keterangan", value: keterangan),
+          SynergyInfoRow(label: "Keterangan", value: keterangan),
           const SizedBox(height: 14),
           const Divider(height: 1, color: synergyBorder),
           const SizedBox(height: 12),
