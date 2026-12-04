@@ -19,7 +19,6 @@ class GetCutiCubit extends Cubit<GetCutiState> {
     repository!.getCuti(context).then((value) {
       var json = value.data;
       var statusCode = value.statusCode;
-      print(json);
       if (statusCode == 200 || statusCode == 201) {
         emit(GetCutiLoaded(statusCode: statusCode, model: modelCutiFromJson(jsonEncode(json)), idPegawai: int.parse(idPegawai!)));
       } else {
@@ -31,12 +30,10 @@ class GetCutiCubit extends Cubit<GetCutiState> {
   void getCutiKepalaBagian(context) async {
     SharedPreferences pref = await SharedPreferences.getInstance();
     String? idPegawai = pref.getString("id_pegawai");
-    String? idKepalaBagian = pref.getString("idKepalaBagian");
     emit(GetCutiLoading());
     repository!.getCutiKepalaBagian(context, idPegawai).then((value) {
       var json = value.data;
       var statusCode = value.statusCode;
-      print(json);
       if (statusCode == 200 || statusCode == 201) {
         emit(GetCutiLoaded(statusCode: statusCode, model: modelCutiFromJson(jsonEncode(json)), idPegawai: int.parse(idPegawai!)));
       } else {

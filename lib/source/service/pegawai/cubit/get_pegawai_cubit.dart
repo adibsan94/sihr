@@ -16,9 +16,6 @@ class GetPegawaiCubit extends Cubit<GetPegawaiState> {
   void getPegawai(context) async {
     SharedPreferences pref = await SharedPreferences.getInstance();
     var idPegawai = pref.getString("id_pegawai");
-    var shift = pref.getString("idShift");
-    var username = pref.getString("username");
-    print("shift: $username");
     emit(GetPegawaiLoading());
     repository!.getPegawai(context, idPegawai).then((value) {
       var json = value.data;

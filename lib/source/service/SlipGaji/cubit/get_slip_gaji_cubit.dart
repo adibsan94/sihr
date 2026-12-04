@@ -22,7 +22,6 @@ class GetSlipGajiCubit extends Cubit<GetSlipGajiState> {
       // var json = value.data;
       var json = value.data['data'];
       var statusCode = value.statusCode;
-      print("Slip GAJI: $json");
 
       if (statusCode == 200 || statusCode == 201) {
         emit(GetSlipGajiLoaded(statusCode: statusCode, modelpayroll: modelPayrollFromJson(jsonEncode(json))));

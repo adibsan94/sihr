@@ -113,7 +113,7 @@ class _CreateLogBookScreenState extends State<CreateLogBookScreen> {
                 border: Border.all(color: synergyBorder),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF111126).withOpacity(0.04),
+                    color: const Color(0xFF111126).withValues(alpha: 0.04),
                     blurRadius: 16,
                     offset: const Offset(0, 8),
                   ),

@@ -19,7 +19,6 @@ class PelatihanCubit extends Cubit<PelatihanState> {
     repository!.getPelatihan(context).then((value) {
       var json = value.data;
       var statusCode = value.statusCode;
-      print("JSON:  $json");
       if (statusCode == 200 || statusCode == 201) {
         emit(PelatihanLoaded(statusCode: statusCode, modelPelatihan: modelPelatihanFromJson(jsonEncode(json)), idPegawai: int.parse(idPegawai!)));
       } else {

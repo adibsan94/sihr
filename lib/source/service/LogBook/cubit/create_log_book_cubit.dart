@@ -26,7 +26,6 @@ class CreateLogBookCubit extends Cubit<CreateLogBookState> {
     repository!.createLogBook(context, body).then((value) {
       var json = value.data;
       var statusCode = value.statusCode;
-      print("Create LogBook: $json");
       if (statusCode == 200 || statusCode == 201) {
         emit(CreateLogBookLoaded(statusCode: statusCode, json: json));
       } else {

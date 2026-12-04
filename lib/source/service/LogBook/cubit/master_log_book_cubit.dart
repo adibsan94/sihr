@@ -19,8 +19,6 @@ class MasterLogBookCubit extends Cubit<MasterLogBookState> {
     repository!.masterLogBook(context, idjabatan).then((value) {
       var json = value.data;
       var statusCode = value.statusCode;
-      print("$idjabatan");
-      print("Master Log book: $json");
       if (statusCode == 200 || statusCode == 201) {
         emit(MasterLogBookLoaded(statusCode: statusCode, model: modelMasterLogBookFromJson(jsonEncode(json))));
       } else {

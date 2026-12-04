@@ -29,7 +29,7 @@ class _SplashScreenState extends State<SplashScreen> {
               height: 220,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: synergyPurpleLight2.withOpacity(0.6),
+                color: synergyPurpleLight2.withValues(alpha: 0.6),
               ),
             ),
           ),
@@ -41,7 +41,7 @@ class _SplashScreenState extends State<SplashScreen> {
               height: 240,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: synergyPurpleLight.withOpacity(0.9),
+                color: synergyPurpleLight.withValues(alpha: 0.9),
               ),
             ),
           ),
@@ -58,7 +58,7 @@ class _SplashScreenState extends State<SplashScreen> {
                       border: Border.all(color: synergyBorder),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF111126).withOpacity(0.05),
+                          color: const Color(0xFF111126).withValues(alpha: 0.05),
                           blurRadius: 24,
                           offset: const Offset(0, 10),
                         ),

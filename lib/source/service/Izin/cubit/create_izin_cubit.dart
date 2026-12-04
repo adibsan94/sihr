@@ -23,7 +23,6 @@ class CreateIzinCubit extends Cubit<CreateIzinState> {
       "keterangan": "$keterangan",
       "tgl_input": "$datenow"
     });
-    print(body.fields);
     emit(CreateIzinLoading());
     repository!.createIzin(body, context).then((value) {
       var json = value.data;

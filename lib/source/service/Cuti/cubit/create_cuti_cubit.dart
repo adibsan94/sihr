@@ -29,7 +29,6 @@ class CreateCutiCubit extends Cubit<CreateCutiState> {
     repository!.createCuti(body, context).then((value) {
       var json = value.data;
       var statusCode = value.statusCode;
-      print("create cuti: $json");
       if (statusCode == 200 || statusCode == 201) {
         emit(CreateCutiLoaded(statusCode: statusCode, json: json));
       } else {

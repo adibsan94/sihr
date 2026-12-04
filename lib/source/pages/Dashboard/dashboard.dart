@@ -9,7 +9,7 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> with TickerProviderStateMixin {
   final iconList = <IconData>[
-    FontAwesomeIcons.home,
+    FontAwesomeIcons.house,
     FontAwesomeIcons.receipt,
   ];
   
@@ -26,7 +26,7 @@ class _DashboardScreenState extends State<DashboardScreen> with TickerProviderSt
           shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-              color: synergyPurple.withOpacity(0.35),
+              color: synergyPurple.withValues(alpha: 0.35),
               blurRadius: 16,
               offset: const Offset(0, 6),
             ),
@@ -39,9 +39,9 @@ class _DashboardScreenState extends State<DashboardScreen> with TickerProviderSt
           onPressed: () async {
             final permissionCubit = BlocProvider.of<CheckPermissionCubit>(context);
             final granted = await permissionCubit.checkPermissionGranted(context);
-            if (!mounted || !granted) return;
+            if (!context.mounted || !granted) return;
             final isLocationEnabled = await permissionCubit.ensureLocationServiceEnabled(context);
-            if (!mounted || !isLocationEnabled) return;
+            if (!context.mounted || !isLocationEnabled) return;
             Navigator.pushNamed(context, absensiScreen);
           },
           child: const Icon(FontAwesomeIcons.fingerprint, color: Colors.white),
@@ -85,7 +85,7 @@ class _DashboardScreenState extends State<DashboardScreen> with TickerProviderSt
         notchSmoothness: NotchSmoothness.softEdge,
         gapLocation: GapLocation.center,
         shadow: BoxShadow(
-          color: const Color(0xFF111126).withOpacity(0.06),
+          color: const Color(0xFF111126).withValues(alpha: 0.06),
           blurRadius: 20,
           offset: const Offset(0, -4),
         ),

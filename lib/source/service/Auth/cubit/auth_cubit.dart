@@ -27,7 +27,6 @@ class AuthCubit extends Cubit<AuthState> {
   void checkemailLogin() async {
     SharedPreferences pref = await SharedPreferences.getInstance();
     var email = pref.getString("email");
-    print(email);
     if (email != null) {
       emit(AuthSaveEmail(email: email));
     } else {
@@ -59,7 +58,6 @@ class AuthCubit extends Cubit<AuthState> {
     repository!.session(context).then((value) async {
       var json = value.data;
       var statusCode = value.statusCode;
-      print(json);
       if (statusCode == 200 || statusCode == 201) {
         pref.setString("id_pegawai", json['user']['id_pegawai'].toString());
         emit(AuthLoaded(statusCode: statusCode, json: data));
@@ -100,7 +98,6 @@ class AuthCubit extends Cubit<AuthState> {
       } else {
         MyDialog.dialogAlert(context, json['message']);
       }
-      print("login: \n$json");
       emit(AuthLoaded(statusCode: statusCode, json: json));
     });
   }

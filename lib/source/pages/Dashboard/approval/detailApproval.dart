@@ -22,8 +22,6 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
   ];
   void submit() {
     if (formkey.currentState!.validate()) {
-      print(menuApproval);
-      print(idApproval);
       if (valueStatus == 2) {
         BlocProvider.of<ApprovalCubit>(context).approval(context, valueStatus, controllerFeedback.text);
       } else {
@@ -103,7 +101,7 @@ class _ApprovalDetailScreenState extends State<ApprovalDetailScreen> {
                 border: Border.all(color: synergyBorder),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF111126).withOpacity(0.04),
+                    color: const Color(0xFF111126).withValues(alpha: 0.04),
                     blurRadius: 16,
                     offset: const Offset(0, 8),
                   ),

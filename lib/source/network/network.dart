@@ -31,13 +31,11 @@ Future network({String? method, String? url, body, context}) async {
   } on SocketException {
     EasyLoading.dismiss();
     // MyDialog.dialogAlert(context, 'Masalah Koneksi \n Data Mati');
-  } on HttpException catch (e) {
-    print(e);
+  } on HttpException {
     EasyLoading.dismiss();
     // MyDialog.dialogAlert(context, e.message);
-  } on Error catch (e) {
+  } on Error {
     EasyLoading.dismiss();
-    print(e);
     // MyDialog.dialogAlert(context, e.toString());
   }
 }

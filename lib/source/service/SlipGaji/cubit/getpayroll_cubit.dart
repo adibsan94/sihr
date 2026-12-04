@@ -19,7 +19,6 @@ class GetpayrollCubit extends Cubit<GetpayrollState> {
     repository!.getPayroll(bulan, tahun, idPegawai, context).then((value) {
       var json = value.data;
       var statusCode = value.statusCode;
-      print("Payroll: $json");
       emit(GetpayrollLoading());
       if (statusCode == 200 || statusCode == 201) {
         emit(GetpayrollLoaded(statusCode: statusCode, model: modelPayrollFromJson(jsonEncode(json))));

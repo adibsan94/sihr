@@ -138,7 +138,7 @@ class WidgetCardHome extends StatelessWidget {
                     border: Border.all(color: const Color(0xFFC5E6D2)),
                     boxShadow: [
                       BoxShadow(
-                        color: synergyPurple.withOpacity(0.10),
+                        color: synergyPurple.withValues(alpha: 0.10),
                         blurRadius: 24,
                         offset: const Offset(0, 10),
                       ),
@@ -237,7 +237,7 @@ class WidgetCardHome extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(999),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: synergyPurple.withOpacity(0.12),
+                                    color: synergyPurple.withValues(alpha: 0.12),
                                     blurRadius: 12,
                                     offset: const Offset(0, 4),
                                   ),
@@ -306,7 +306,7 @@ class WidgetCardHome extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.65),
+                          color: Colors.white.withValues(alpha: 0.65),
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: Row(
@@ -416,7 +416,7 @@ class WidgetCardHome extends StatelessWidget {
                         border: Border.all(color: synergyBorder),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF111126).withOpacity(0.05),
+                            color: const Color(0xFF111126).withValues(alpha: 0.05),
                             blurRadius: 20,
                             offset: const Offset(0, 8),
                           ),
@@ -576,7 +576,7 @@ class _KpiCard extends StatelessWidget {
         border: Border.all(color: synergyBorder),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF111126).withOpacity(0.05),
+            color: const Color(0xFF111126).withValues(alpha: 0.05),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),

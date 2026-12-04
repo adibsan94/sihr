@@ -19,7 +19,6 @@ class GetPengumumanPesertaCubit extends Cubit<GetPengumumanPesertaState> {
     repository!.getPengumumanPeserta(context, idPegawai).then((value) {
       var json = value.data;
       var statusCode = value.statusCode;
-      print(json);
       if (statusCode == 200 || statusCode == 201) {
         emit(GetPengumumanPesertaLoaded(statusCode: statusCode, model: modelPengumumanPesertaFromJson(jsonEncode(json))));
       } else {

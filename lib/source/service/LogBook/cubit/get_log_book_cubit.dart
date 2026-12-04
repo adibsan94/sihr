@@ -19,7 +19,6 @@ class GetLogBookCubit extends Cubit<GetLogBookState> {
     repository!.getLogBook(context).then((value) {
       var json = value.data;
       var statusCode = value.statusCode;
-      print("LOG BOOK: $json");
 
       if (statusCode == 200 || statusCode == 201) {
         emit(GetLogBookLoaded(statusCode: statusCode, idPegawai: int.parse(idPegawai!), model: modelLogBookFromJson(jsonEncode(json))));

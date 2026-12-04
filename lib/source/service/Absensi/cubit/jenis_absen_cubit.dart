@@ -21,7 +21,6 @@ class JenisAbsenCubit extends Cubit<JenisAbsenState> {
       }
       var json = value.data;
       var statusCode = value.statusCode;
-      print(json);
       if (statusCode == 200 || statusCode == 201) {
         emit(JenisAbsenLoaded(statusCode: statusCode, model: modelJenisAbsenFromJson(jsonEncode(json))));
       } else {

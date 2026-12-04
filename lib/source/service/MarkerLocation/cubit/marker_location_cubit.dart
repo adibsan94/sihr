@@ -58,7 +58,6 @@ class MarkerLocationCubit extends Cubit<MarkerLocationState> {
 
     try {
       final location = await Geolocator.getCurrentPosition();
-      print("isMock : ${location.isMocked}");
       if (location.isMocked == true) {
         emit(MarkerLocationFailed(
             isMock: true, message: "Maaf, fake gps terdeteksi"));

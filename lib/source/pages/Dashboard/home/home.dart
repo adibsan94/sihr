@@ -73,7 +73,7 @@ class _HomeScreenState extends State<HomeScreen> {
               color: synergyPurple,
               onRefresh: () async {
                 await Future.delayed(const Duration(seconds: 1));
-                if (!mounted) return;
+                if (!context.mounted) return;
                 _fetchHomeData(context);
               },
               child: ListView(
@@ -229,7 +229,7 @@ class _HeaderIconButton extends StatelessWidget {
           border: Border.all(color: synergyBorder),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF111126).withOpacity(0.04),
+              color: const Color(0xFF111126).withValues(alpha: 0.04),
               blurRadius: 12,
               offset: const Offset(0, 4),
             ),

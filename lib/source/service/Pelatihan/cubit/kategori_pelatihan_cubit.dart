@@ -16,7 +16,6 @@ class KategoriPelatihanCubit extends Cubit<KategoriPelatihanState> {
     repository!.kategoriPelatihan(context).then((value) {
       var json = value.data;
       var statusCode = value.statusCode;
-      print("GET KATEGORI: $json");
       if (statusCode == 200 || statusCode == 201) {
         emit(KategoriPelatihanLoaded(statusCode: statusCode, model: modelKategoriPelatihanFromJson(jsonEncode(json))));
       } else {

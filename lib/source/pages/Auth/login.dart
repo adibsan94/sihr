@@ -69,7 +69,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 height: 240,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: synergyPurpleLight2.withOpacity(0.65),
+                  color: synergyPurpleLight2.withValues(alpha: 0.65),
                 ),
               ),
             ),
@@ -81,7 +81,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 height: 180,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: synergyPurpleLight.withOpacity(0.9),
+                  color: synergyPurpleLight.withValues(alpha: 0.9),
                 ),
               ),
             ),
@@ -106,7 +106,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 border: Border.all(color: synergyBorder),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: const Color(0xFF111126).withOpacity(0.05),
+                                    color: const Color(0xFF111126).withValues(alpha: 0.05),
                                     blurRadius: 16,
                                     offset: const Offset(0, 6),
                                   ),
@@ -171,7 +171,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             border: Border.all(color: synergyBorder),
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFF111126).withOpacity(0.05),
+                                color: const Color(0xFF111126).withValues(alpha: 0.05),
                                 blurRadius: 24,
                                 offset: const Offset(0, 10),
                               ),

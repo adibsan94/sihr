@@ -25,8 +25,6 @@ class ChangePasswordCubit extends Cubit<ChangePasswordState> {
     repository!.changePassword(context, body, idUser).then((value) {
       var json = value.data;
       var statusCode = value.statusCode;
-      print(statusCode);
-      print("CHANGE PW: $json");
       if (statusCode == 200 || statusCode == 201) {
         emit(ChangePasswordLoaded(statusCode: statusCode, json: json));
       } else {

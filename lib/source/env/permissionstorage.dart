@@ -10,7 +10,6 @@ Future<bool> requestStoragePermission() async {
   if (status.isGranted) {
     return true;
   } else {
-    print("Izin penyimpanan ditolak.");
     return false;
   }
 }

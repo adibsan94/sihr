@@ -19,7 +19,6 @@ class GetAbsensiCubit extends Cubit<GetAbsensiState> {
   void getAbsensi(context, tglAwal, tglAkhir) async {
     SharedPreferences pref = await SharedPreferences.getInstance();
     String? idPegawai = pref.getString("id_pegawai");
-    print(idPegawai);
     emit(GetAbsensiLoading());
     repository!.getAbsensi(context, tglAwal, tglAkhir).then((value) {
       var json = value.data;

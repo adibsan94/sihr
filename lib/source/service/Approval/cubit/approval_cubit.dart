@@ -1,6 +1,5 @@
 import 'package:bloc/bloc.dart';
 import 'package:meta/meta.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sihr/source/env/env.dart';
 import 'package:sihr/source/repository/RepositoryApproval.dart';
 
@@ -11,15 +10,12 @@ class ApprovalCubit extends Cubit<ApprovalState> {
   ApprovalCubit({this.repository}) : super(ApprovalInitial());
 
   void approval(context, status, feedback) async {
-    SharedPreferences pref = await SharedPreferences.getInstance();
     if (menuApproval == "cuti") {
       var body = {"status": "$status", "feedback": "$feedback"};
-      print(body);
       emit(ApprovalLoading());
       repository!.postApprovalCuti(idApproval, body, context).then((value) {
         var json = value.data;
         var statusCode = value.statusCode;
-        print(json);
         if (statusCode == 200 || statusCode == 200) {
           emit(ApprovalLoaded(statusCode: statusCode, json: json));
         } else {
@@ -28,12 +24,10 @@ class ApprovalCubit extends Cubit<ApprovalState> {
       });
     } else if (menuApproval == "lembur") {
       var body = {"status": "$status", "feedback": "$feedback"};
-      print(body);
       emit(ApprovalLoading());
       repository!.postApprovalLembur(idApproval, body, context).then((value) {
         var json = value.data;
         var statusCode = value.statusCode;
-        print(json);
         if (statusCode == 200 || statusCode == 200) {
           emit(ApprovalLoaded(statusCode: statusCode, json: json));
         } else {
@@ -42,12 +36,10 @@ class ApprovalCubit extends Cubit<ApprovalState> {
       });
     } else if (menuApproval == "izin") {
       var body = {"status": "$status", "feedback": "$feedback"};
-      print(body);
       emit(ApprovalLoading());
       repository!.postApprovalIzin(idApproval, body, context).then((value) {
         var json = value.data;
         var statusCode = value.statusCode;
-        print(json);
         if (statusCode == 200 || statusCode == 200) {
           emit(ApprovalLoaded(statusCode: statusCode, json: json));
         } else {

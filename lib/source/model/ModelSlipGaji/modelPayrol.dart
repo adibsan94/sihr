@@ -2,7 +2,6 @@
 //
 //     final modelPayroll = modelPayrollFromJson(jsonString);
 
-import 'package:meta/meta.dart';
 import 'dart:convert';
 
 ModelPayroll modelPayrollFromJson(String str) => ModelPayroll.fromJson(json.decode(str));

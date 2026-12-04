@@ -107,7 +107,7 @@ class WidgetMenuUtama extends StatelessWidget {
             border: Border.all(color: synergyBorder),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF111126).withOpacity(0.05),
+                color: const Color(0xFF111126).withValues(alpha: 0.05),
                 blurRadius: 20,
                 offset: const Offset(0, 8),
               ),

@@ -24,12 +24,10 @@ class CreateLemburCubit extends Cubit<CreateLemburState> {
       "jenis": "$jenis",
       "kategori": "$kategori"
     });
-    print(body.fields);
     emit(CreateLemburLoading());
     repository!.createLembur(body, context).then((value) {
       var json = value.data;
       var statusCode = value.statusCode;
-      print("create lembur: $json");
       if (statusCode == 200 || statusCode == 201) {
         emit(CreateLemburLoaded(statusCode: statusCode, json: json));
       } else {

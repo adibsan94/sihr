@@ -21,12 +21,10 @@ class CreateLogBookPerawatCubit extends Cubit<CreateLogBookPerawatState> {
       "jenis": "$jenis",
       "status": "0",
     };
-    print(body);
     emit(CreateLogBookPerawatLoading());
     repository!.createLogBookPerawat(context, body).then((value) {
       var json = value.data;
       var statusCode = value.statusCode;
-      print(json);
       if (statusCode == 200 || statusCode == 201) {
         emit(CreateLogBookPerawatLoaded(statusCode: statusCode, json: json));
       } else {

@@ -21,13 +21,10 @@ class UpdateLogBookCubit extends Cubit<UpdateLogBookState> {
       "keterangan": "$ket",
       "upload": await MultipartFile.fromFile(file!.path, filename: file.name),
     });
-    print(idlogbook);
-    print(body.fields);
     emit(UpdateLogBookLoading());
     repository!.updateLogBook(context, body, idlogbook).then((value) {
       var json = value.data;
       var statusCode = value.statusCode;
-      print("Update LogBook: $json");
       if (statusCode == 200 || statusCode == 201) {
         emit(UpdateLogBookLoaded(statusCode: statusCode, json: json));
       } else {

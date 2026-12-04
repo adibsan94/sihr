@@ -27,13 +27,11 @@ class AbsenPelatihanCubit extends Cubit<AbsenPelatihanState> {
       "latt": "$lat",
       "att": "$long",
     });
-    print(body.fields);
     emit(AbsenPelatihanLoading());
     // print(body.fields);
     repository!.updatePartisipasiPelatihan(context, id_partisipasi, body).then((value) {
       var json = value.data;
       var statusCode = value.statusCode;
-      print("POST PARTISIPASI: \n$json");
       if (statusCode == 200 || statusCode == 201) {
         emit(AbsenPelatihanLoaded(statusCode: statusCode, json: json));
       } else {
@@ -52,14 +50,10 @@ class AbsenPelatihanCubit extends Cubit<AbsenPelatihanState> {
       "status": "Mengikuti",
       "resume": "$resume",
     };
-    print(body);
-    print(id_partisipasi);
     emit(AbsenPelatihanLoading());
     repository!.updatePartisipasiPelatihan(context, id_partisipasi, body).then((value) {
       var json = value.data;
       var statusCode = value.statusCode;
-      print("UPDATE PARTISIPASI: \n$json");
-      print(statusCode);
       if (statusCode == 200 || statusCode == 201) {
         emit(AbsenPelatihanLoaded(statusCode: statusCode, json: json));
       } else {

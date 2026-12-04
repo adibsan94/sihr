@@ -15,7 +15,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sihr/source/env/env.dart';
 import 'package:sihr/source/env/formatDate.dart';
@@ -59,8 +58,6 @@ import 'package:sihr/source/service/Pengumuman/cubit/get_pengumuman_peserta_cubi
 import 'package:sihr/source/service/Pengumuman/cubit/update_pengumuman_peserta_cubit.dart';
 import 'package:sihr/source/service/SlipGaji/cubit/get_slip_gaji_cubit.dart';
 import 'package:sihr/source/service/pegawai/cubit/get_pegawai_cubit.dart';
-import 'package:sihr/source/widget/customButton.dart';
-import 'package:sihr/source/widget/customButton2.dart';
 import 'package:sihr/source/widget/customDialog.dart';
 import 'package:sihr/source/widget/customField.dart';
 import 'package:sihr/source/widget/skeleton.dart';

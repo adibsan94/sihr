@@ -221,7 +221,7 @@ class _LogBookCard extends StatelessWidget {
         border: Border.all(color: synergyBorder),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF111126).withOpacity(0.04),
+            color: const Color(0xFF111126).withValues(alpha: 0.04),
             blurRadius: 14,
             offset: const Offset(0, 6),
           ),
@@ -285,7 +285,7 @@ class _LogBookCard extends StatelessWidget {
                   style: OutlinedButton.styleFrom(
                     backgroundColor: synergyBlueBg,
                     foregroundColor: synergyBlue,
-                    side: BorderSide(color: synergyBlue.withOpacity(0.25)),
+                    side: BorderSide(color: synergyBlue.withValues(alpha: 0.25)),
                     padding: const EdgeInsets.symmetric(vertical: 11),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),

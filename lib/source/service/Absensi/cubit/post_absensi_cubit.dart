@@ -48,7 +48,6 @@ class PostAbsensiCubit extends Cubit<PostAbsensiState> {
       "att": "$long",
       "id_shift": "$idShift",
     });
-    print(body.fields);
     // -6.803123267471703, 108.61565805428894
     // num distanceInMeters = Geolocator.distanceBetween(lat, long, -7.002724, 107.572764);
     EasyLoading.show();
@@ -61,7 +60,6 @@ class PostAbsensiCubit extends Cubit<PostAbsensiState> {
       return;
     }
     if (true) {
-      print("isMock : ${location.isMocked}");
       // print(placemarks[0]);
       if (location.isMocked == true) {
         EasyLoading.dismiss();
@@ -74,16 +72,13 @@ class PostAbsensiCubit extends Cubit<PostAbsensiState> {
       else {
         EasyLoading.dismiss();
         num distanceInMeters = Geolocator.distanceBetween(lat, long, latitudePlace, longitudePlace);
-        print(distanceInMeters);
 
         if (tipeScan == 1 || tipeScan == 3 || tipeScan == 7) {
           if (username == "Super Ngadmin") {
-            print("bisa absen");
             emit(PostAbsensiLoading());
             repository!.postAbsensi(body, context).then((value) {
               var json = value.data;
               var statusCode = value.statusCode;
-              print("POST: $statusCode");
               if (statusCode == 200 || statusCode == 201) {
                 pref.setString("idAbsensi", json['data']['id'].toString());
                 emit(PostAbsensiLoaded(statusCode: statusCode, json: json));
@@ -93,12 +88,10 @@ class PostAbsensiCubit extends Cubit<PostAbsensiState> {
             });
           } else {
             if (distanceInMeters <= 90) {
-              print("bisa absen");
               emit(PostAbsensiLoading());
               repository!.postAbsensi(body, context).then((value) {
                 var json = value.data;
                 var statusCode = value.statusCode;
-                print("POST: $statusCode");
                 if (statusCode == 200 || statusCode == 201) {
                   pref.setString("idAbsensi", json['data']['id'].toString());
                   emit(PostAbsensiLoaded(statusCode: statusCode, json: json));
@@ -112,15 +105,10 @@ class PostAbsensiCubit extends Cubit<PostAbsensiState> {
           }
         } else if (tipeScan == 2 || tipeScan == 4 || tipeScan == 6 || tipeScan == 8) {
           if (username == "Super Ngadmin") {
-            print("bisa absen");
             emit(PostAbsensiLoading());
-            var idAbsensi = pref.getString("idAbsensi");
-            print(idAbsensi);
             repository!.postAbsensi(body, context).then((value) {
               var json = value.data;
               var statusCode = value.statusCode;
-              print("POST: $statusCode");
-              print("POST: $json");
               if (statusCode == 200 || statusCode == 201) {
                 emit(PostAbsensiLoaded(statusCode: statusCode, json: json));
               } else {
@@ -129,15 +117,10 @@ class PostAbsensiCubit extends Cubit<PostAbsensiState> {
             });
           } else {
             if (distanceInMeters <= 90) {
-              print("bisa absen");
               emit(PostAbsensiLoading());
-              var idAbsensi = pref.getString("idAbsensi");
-              print(idAbsensi);
               repository!.postAbsensi(body, context).then((value) {
                 var json = value.data;
                 var statusCode = value.statusCode;
-                print("POST: $statusCode");
-                print("POST: $json");
                 if (statusCode == 200 || statusCode == 201) {
                   emit(PostAbsensiLoaded(statusCode: statusCode, json: json));
                 } else {
@@ -149,12 +132,10 @@ class PostAbsensiCubit extends Cubit<PostAbsensiState> {
             }
           }
         } else {
-          print("bisa absen");
           emit(PostAbsensiLoading());
           repository!.postAbsensi(body, context).then((value) {
             var json = value.data;
             var statusCode = value.statusCode;
-            print("POST: $json");
             MyDialog.dialogAlert(context, "$json");
             if (statusCode == 200 || statusCode == 201) {
               pref.setString("idAbsensi", json['data']['id'].toString());

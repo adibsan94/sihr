@@ -59,7 +59,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 width: 38,
                 height: 38,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.16),
+                  color: Colors.white.withValues(alpha: 0.16),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(Icons.refresh_rounded, size: 20, color: Colors.white),
@@ -129,7 +129,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             border: Border.all(color: Colors.white, width: 3),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(0.15),
+                                color: Colors.black.withValues(alpha: 0.15),
                                 blurRadius: 16,
                                 offset: const Offset(0, 6),
                               ),
@@ -163,14 +163,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           style: TextStyle(
                             fontFamily: 'JakartaSansMedium',
                             fontSize: 13,
-                            color: Colors.white.withOpacity(0.85),
+                            color: Colors.white.withValues(alpha: 0.85),
                           ),
                         ),
                         const SizedBox(height: 12),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.18),
+                            color: Colors.white.withValues(alpha: 0.18),
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: const Row(
@@ -205,7 +205,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             border: Border.all(color: synergyBorder),
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFF111126).withOpacity(0.04),
+                                color: const Color(0xFF111126).withValues(alpha: 0.04),
                                 blurRadius: 16,
                                 offset: const Offset(0, 6),
                               ),

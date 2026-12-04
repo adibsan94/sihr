@@ -45,7 +45,7 @@ class CustomField extends StatelessWidget {
         hintStyle: const TextStyle(fontFamily: 'MontserratMedium', fontSize: 14),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: Colors.grey.withOpacity(0.8), width: 2),
+          borderSide: BorderSide(color: Colors.grey.withValues(alpha: 0.8), width: 2),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),

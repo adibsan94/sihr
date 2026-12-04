@@ -26,9 +26,6 @@ class _SlipGajiScreenState extends State<SlipGajiScreen> {
   void showSlipGaji(id) async {
     SharedPreferences pref = await SharedPreferences.getInstance();
     String? token = pref.getString("token");
-    print("");
-    print("https://hris.rsuumc.com/payroll/print-slip/$id?token=$token");
-    print("");
     if (!await launchUrl(Uri.parse("https://hris.rsuumc.com/payroll/print-slip/$id?token=${token!}"))) {
       throw Exception('Could not launch URL');
     }
@@ -39,6 +36,7 @@ class _SlipGajiScreenState extends State<SlipGajiScreen> {
     final targetFileName = "SlipGaji-${data.pegawai.nama}-$nameMonth $year";
 
     const snackBars = SnackBar(content: Text('Loading...'));
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(snackBars);
 
     String base64Logo = await assetImageToBase64('assets/images/copy.png');
@@ -225,7 +223,7 @@ class _SlipGajiScreenState extends State<SlipGajiScreen> {
                       border: Border.all(color: synergyBorder),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF111126).withOpacity(0.04),
+                          color: const Color(0xFF111126).withValues(alpha: 0.04),
                           blurRadius: 16,
                           offset: const Offset(0, 8),
                         ),
@@ -286,8 +284,8 @@ class _SlipGajiScreenState extends State<SlipGajiScreen> {
             }
 
             var data = (state as GetSlipGajiLoaded).modelpayroll;
-            final int totalPendapatan = (data!.payroll![0].pendapatan ?? 0).toInt();
-            final int totalPotongan = (data.payroll![0].potongan ?? 0).toInt();
+            final int totalPendapatan = data!.payroll[0].pendapatan;
+            final int totalPotongan = data.payroll[0].potongan;
             final int totalBersih = totalPendapatan - totalPotongan;
 
             return Column(
@@ -310,7 +308,7 @@ class _SlipGajiScreenState extends State<SlipGajiScreen> {
                             borderRadius: BorderRadius.circular(22),
                             boxShadow: [
                               BoxShadow(
-                                color: hijau.withOpacity(0.22),
+                                color: hijau.withValues(alpha: 0.22),
                                 blurRadius: 18,
                                 offset: const Offset(0, 8),
                               ),
@@ -325,7 +323,7 @@ class _SlipGajiScreenState extends State<SlipGajiScreen> {
                                   Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                                     decoration: BoxDecoration(
-                                      color: Colors.white.withOpacity(0.16),
+                                      color: Colors.white.withValues(alpha: 0.16),
                                       borderRadius: BorderRadius.circular(999),
                                     ),
                                     child: const Row(
@@ -348,7 +346,7 @@ class _SlipGajiScreenState extends State<SlipGajiScreen> {
                                   Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                                     decoration: BoxDecoration(
-                                      color: Colors.white.withOpacity(0.16),
+                                      color: Colors.white.withValues(alpha: 0.16),
                                       borderRadius: BorderRadius.circular(999),
                                     ),
                                     child: Text(
@@ -377,7 +375,7 @@ class _SlipGajiScreenState extends State<SlipGajiScreen> {
                                 style: TextStyle(
                                   fontFamily: 'JakartaSansMedium',
                                   fontSize: 12,
-                                  color: Colors.white.withOpacity(0.8),
+                                  color: Colors.white.withValues(alpha: 0.8),
                                 ),
                               ),
                               const SizedBox(height: 14),
@@ -387,7 +385,7 @@ class _SlipGajiScreenState extends State<SlipGajiScreen> {
                                   fontFamily: 'JakartaSansSemiBold',
                                   fontSize: 10,
                                   letterSpacing: 0.6,
-                                  color: Colors.white.withOpacity(0.75),
+                                  color: Colors.white.withValues(alpha: 0.75),
                                 ),
                               ),
                               const SizedBox(height: 4),
@@ -404,7 +402,7 @@ class _SlipGajiScreenState extends State<SlipGajiScreen> {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.12),
+                                  color: Colors.white.withValues(alpha: 0.12),
                                   borderRadius: BorderRadius.circular(14),
                                 ),
                                 child: Row(
@@ -418,7 +416,7 @@ class _SlipGajiScreenState extends State<SlipGajiScreen> {
                                             style: TextStyle(
                                               fontFamily: 'JakartaSansSemiBold',
                                               fontSize: 10,
-                                              color: Colors.white.withOpacity(0.75),
+                                              color: Colors.white.withValues(alpha: 0.75),
                                             ),
                                           ),
                                           const SizedBox(height: 2),
@@ -434,7 +432,7 @@ class _SlipGajiScreenState extends State<SlipGajiScreen> {
                                         ],
                                       ),
                                     ),
-                                    Container(width: 1, height: 28, color: Colors.white.withOpacity(0.2)),
+                                    Container(width: 1, height: 28, color: Colors.white.withValues(alpha: 0.2)),
                                     const SizedBox(width: 12),
                                     Expanded(
                                       child: Column(
@@ -445,7 +443,7 @@ class _SlipGajiScreenState extends State<SlipGajiScreen> {
                                             style: TextStyle(
                                               fontFamily: 'JakartaSansSemiBold',
                                               fontSize: 10,
-                                              color: Colors.white.withOpacity(0.75),
+                                              color: Colors.white.withValues(alpha: 0.75),
                                             ),
                                           ),
                                           const SizedBox(height: 2),
@@ -475,8 +473,8 @@ class _SlipGajiScreenState extends State<SlipGajiScreen> {
                           iconColor: synergyEmerald,
                           totalText: formatRupiah(totalPendapatan),
                           totalColor: synergyEmerald,
-                          items: data.pendapatan!
-                              .map((e) => MapEntry(e.komponenGaji!.namaKomponen!, formatRupiah(e.nilai!)))
+                          items: data.pendapatan
+                              .map((e) => MapEntry(e.komponenGaji.namaKomponen, formatRupiah(e.nilai)))
                               .toList(),
                         ),
                         const SizedBox(height: 14),
@@ -487,8 +485,8 @@ class _SlipGajiScreenState extends State<SlipGajiScreen> {
                           iconColor: synergyRed,
                           totalText: formatRupiah(totalPotongan),
                           totalColor: synergyRed,
-                          items: data.potongan!
-                              .map((e) => MapEntry(e.komponenGaji!.namaKomponen!, formatRupiah(e.nilai!)))
+                          items: data.potongan
+                              .map((e) => MapEntry(e.komponenGaji.namaKomponen, formatRupiah(e.nilai)))
                               .toList(),
                         ),
                       ],
@@ -562,7 +560,7 @@ class _SlipSectionCard extends StatelessWidget {
         border: Border.all(color: synergyBorder),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF111126).withOpacity(0.04),
+            color: const Color(0xFF111126).withValues(alpha: 0.04),
             blurRadius: 14,
             offset: const Offset(0, 6),
           ),

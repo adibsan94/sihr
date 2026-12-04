@@ -35,7 +35,6 @@ class _AbsensiScreenState extends State<AbsensiScreen> {
       if (value == null || !mounted) return;
       setState(() {
         gambar = value;
-        print("gambar: ${gambar!.path}");
       });
     });
   }
@@ -185,8 +184,8 @@ class _AbsensiScreenState extends State<AbsensiScreen> {
                           point: LatLng(latitudePlace, longitudePlace),
                           radius: 250,
                           useRadiusInMeter: true,
-                          color: Colors.red[200]!.withOpacity(0.5),
-                          borderColor: Colors.red.withOpacity(0.5),
+                          color: Colors.red[200]!.withValues(alpha: 0.5),
+                          borderColor: Colors.red.withValues(alpha: 0.5),
                           borderStrokeWidth: 2,
                         ),
                       ],
@@ -201,8 +200,8 @@ class _AbsensiScreenState extends State<AbsensiScreen> {
                           point: LatLng(latitude, longitude),
                           radius: 250,
                           useRadiusInMeter: true,
-                          color: Colors.blue[200]!.withOpacity(0.5),
-                          borderColor: Colors.blue.withOpacity(0.5),
+                          color: Colors.blue[200]!.withValues(alpha: 0.5),
+                          borderColor: Colors.blue.withValues(alpha: 0.5),
                           borderStrokeWidth: 2,
                         ),
                       ],
@@ -221,7 +220,7 @@ class _AbsensiScreenState extends State<AbsensiScreen> {
                     border: Border.all(color: synergyBorder),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF111126).withOpacity(0.08),
+                        color: const Color(0xFF111126).withValues(alpha: 0.08),
                         blurRadius: 16,
                         offset: const Offset(0, 6),
                       ),
@@ -297,7 +296,7 @@ class _AbsensiScreenState extends State<AbsensiScreen> {
                       border: const Border(top: BorderSide(color: synergyBorder)),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF111126).withOpacity(0.08),
+                          color: const Color(0xFF111126).withValues(alpha: 0.08),
                           blurRadius: 20,
                           offset: const Offset(0, -6),
                         ),

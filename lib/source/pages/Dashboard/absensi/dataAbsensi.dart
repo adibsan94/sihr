@@ -242,6 +242,7 @@ class _DataAbsensiScreenState extends State<DataAbsensiScreen> {
             color: synergyPurple,
             onRefresh: () async {
               await Future.delayed(const Duration(seconds: 1));
+              if (!context.mounted) return;
               BlocProvider.of<GetAbsensiCubit>(context).getAbsensi(context, controllerTanggalAwal.text, controllerTanggalAkhir.text);
             },
             child: ListView.builder(
@@ -263,7 +264,7 @@ class _DataAbsensiScreenState extends State<DataAbsensiScreen> {
                     border: Border.all(color: synergyBorder),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF111126).withOpacity(0.05),
+                        color: const Color(0xFF111126).withValues(alpha: 0.05),
                         blurRadius: 18,
                         offset: const Offset(0, 6),
                       ),
@@ -323,7 +324,7 @@ class _DataAbsensiScreenState extends State<DataAbsensiScreen> {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                               decoration: BoxDecoration(
-                                color: isLate ? synergyRed.withOpacity(0.10) : synergyEmeraldBg,
+                                color: isLate ? synergyRed.withValues(alpha: 0.10) : synergyEmeraldBg,
                                 borderRadius: BorderRadius.circular(999),
                               ),
                               child: Text(

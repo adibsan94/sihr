@@ -15,8 +15,6 @@ class CheckPermissionCubit extends Cubit<CheckPermissionState> {
   Future<bool> checkPermissionGranted(BuildContext context) async {
     locationPermission = await Permission.location.status;
     cameraPermission = await Permission.camera.status;
-    print(locationPermission);
-    print(cameraPermission);
     if (locationPermission!.isGranted && cameraPermission!.isGranted) {
       return true;
     }

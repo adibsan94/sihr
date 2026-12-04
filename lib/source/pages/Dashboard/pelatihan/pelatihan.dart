@@ -169,7 +169,7 @@ class _PelatihanCard extends StatelessWidget {
         border: Border.all(color: synergyBorder),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF111126).withOpacity(0.04),
+            color: const Color(0xFF111126).withValues(alpha: 0.04),
             blurRadius: 14,
             offset: const Offset(0, 6),
           ),
