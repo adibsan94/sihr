@@ -8,23 +8,69 @@ class CVScreen extends StatefulWidget {
 }
 
 class _CVScreenState extends State<CVScreen> {
-  bool _isLaunching = true;
+  WebViewController? _controller;
+  int _loadingProgress = 0;
   String? _errorMessage;
 
-  Future<void> _openCv() async {
+  Future<void> _initWebView() async {
     setState(() {
-      _isLaunching = true;
       _errorMessage = null;
+      _loadingProgress = 0;
     });
     try {
       final pref = await SharedPreferences.getInstance();
       final idPegawai = pref.getString("id_pegawai");
       final token = pref.getString("token");
+      if (idPegawai == null || idPegawai.isEmpty || token == null || token.isEmpty) {
+        if (mounted) {
+          setState(() {
+            _errorMessage = "Data sesi pegawai tidak ditemukan.";
+          });
+        }
+        return;
+      }
+
       final uri = Uri.parse("https://hris.rsuumc.com/pegawai/$idPegawai?token=$token");
-      final launched = await launchUrl(uri, mode: LaunchMode.inAppBrowserView);
-      if (!launched && mounted) {
+      final controller = WebViewController()
+        ..setJavaScriptMode(JavaScriptMode.unrestricted)
+        ..setBackgroundColor(Colors.white)
+        ..setNavigationDelegate(
+          NavigationDelegate(
+            onProgress: (progress) {
+              if (mounted) {
+                setState(() {
+                  _loadingProgress = progress;
+                });
+              }
+            },
+            onPageStarted: (_) {
+              if (mounted) {
+                setState(() {
+                  _errorMessage = null;
+                });
+              }
+            },
+            onPageFinished: (_) {
+              if (mounted) {
+                setState(() {
+                  _loadingProgress = 100;
+                });
+              }
+            },
+            onWebResourceError: (error) {
+              if (error.isForMainFrame == true && mounted) {
+                setState(() {
+                  _errorMessage = "Gagal memuat halaman CV (${error.description}).";
+                });
+              }
+            },
+          ),
+        )
+        ..loadRequest(uri);
+
+      if (mounted) {
         setState(() {
-          _errorMessage = "Tidak dapat membuka halaman CV.";
+          _controller = controller;
         });
       }
     } catch (e) {
@@ -33,48 +79,83 @@ class _CVScreenState extends State<CVScreen> {
           _errorMessage = "Gagal membuka halaman CV: $e";
         });
       }
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isLaunching = false;
-        });
-      }
     }
   }
 
   @override
   void initState() {
     super.initState();
-    _openCv();
+    _initWebView();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text("CV Saya"),
-      ),
-      body: SafeArea(
-        top: false,
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24.0),
-            child: _isLaunching
-                ? const CupertinoActivityIndicator()
-                : Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (_errorMessage != null) ...[
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        if (_controller != null && await _controller!.canGoBack()) {
+          await _controller!.goBack();
+          return;
+        }
+        if (context.mounted) {
+          Navigator.of(context).pop();
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text("CV Saya"),
+          actions: [
+            IconButton(
+              onPressed: () {
+                if (_controller != null) {
+                  setState(() {
+                    _errorMessage = null;
+                    _loadingProgress = 0;
+                  });
+                  _controller!.reload();
+                } else {
+                  _initWebView();
+                }
+              },
+              icon: const Icon(Icons.refresh),
+            ),
+          ],
+        ),
+        body: SafeArea(
+          top: false,
+          child: _errorMessage != null
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24.0),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.error_outline, size: 48, color: merah),
+                        const SizedBox(height: 12),
                         Text(_errorMessage!, textAlign: TextAlign.center),
                         const SizedBox(height: 16),
+                        ElevatedButton(
+                          onPressed: _initWebView,
+                          child: const Text("Muat Ulang"),
+                        ),
                       ],
-                      ElevatedButton(
-                        onPressed: _openCv,
-                        child: const Text("Buka CV Saya"),
-                      ),
-                    ],
+                    ),
                   ),
-          ),
+                )
+              : _controller == null
+                  ? const Center(child: CupertinoActivityIndicator())
+                  : Stack(
+                      children: [
+                        WebViewWidget(controller: _controller!),
+                        if (_loadingProgress < 100)
+                          LinearProgressIndicator(
+                            value: _loadingProgress > 0 ? _loadingProgress / 100 : null,
+                            color: hijau,
+                            backgroundColor: synergyPurpleLight,
+                          ),
+                      ],
+                    ),
         ),
       ),
     );
