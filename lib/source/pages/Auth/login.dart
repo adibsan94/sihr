@@ -288,24 +288,36 @@ class _LoginScreenState extends State<LoginScreen> {
                                 SizedBox(
                                   width: double.infinity,
                                   height: 52,
-                                  child: ElevatedButton(
-                                    onPressed: login,
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: hijau,
-                                      foregroundColor: Colors.white,
-                                      elevation: 0,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(14),
-                                      ),
-                                    ),
-                                    child: const Text(
-                                      "Masuk",
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        fontFamily: 'JakartaSansBold',
-                                        color: Colors.white,
-                                      ),
-                                    ),
+                                  child: BlocBuilder<AuthCubit, AuthState>(
+                                    builder: (context, authState) {
+                                      final isLoading = authState is AuthLoading;
+                                      return ElevatedButton(
+                                        onPressed: isLoading ? null : login,
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: hijau,
+                                          disabledBackgroundColor: hijau.withValues(alpha: 0.6),
+                                          foregroundColor: Colors.white,
+                                          elevation: 0,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(14),
+                                          ),
+                                        ),
+                                        child: isLoading
+                                            ? const SizedBox(
+                                                width: 22,
+                                                height: 22,
+                                                child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
+                                              )
+                                            : const Text(
+                                                "Masuk",
+                                                style: TextStyle(
+                                                  fontSize: 16,
+                                                  fontFamily: 'JakartaSansBold',
+                                                  color: Colors.white,
+                                                ),
+                                              ),
+                                      );
+                                    },
                                   ),
                                 ),
                               ],

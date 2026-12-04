@@ -175,26 +175,14 @@ void initState() {
                       },
                     ),
                     const SizedBox(height: 24),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 52,
-                      child: ElevatedButton(
-                        onPressed: submit,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: hijau,
-                          foregroundColor: Colors.white,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                        ),
-                        child: const Text(
-                          "Simpan Resume",
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontFamily: 'JakartaSansBold',
-                          ),
-                        ),
-                      ),
+                    BlocBuilder<AbsenPelatihanCubit, AbsenPelatihanState>(
+                      builder: (context, state) {
+                        return SynergySubmitButton(
+                          label: "Simpan Resume",
+                          isLoading: state is AbsenPelatihanLoading,
+                          onPressed: submit,
+                        );
+                      },
                     ),
                   ],
                 ),

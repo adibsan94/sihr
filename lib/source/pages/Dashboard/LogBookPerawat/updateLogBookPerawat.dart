@@ -316,26 +316,14 @@ class _UpdateLogBookPerawatScreenState extends State<UpdateLogBookPerawatScreen>
                       },
                     ),
                     const SizedBox(height: 24),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 52,
-                      child: ElevatedButton(
-                        onPressed: submit,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: hijau,
-                          foregroundColor: Colors.white,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                        ),
-                        child: const Text(
-                          "Perbarui Log Book",
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontFamily: 'JakartaSansBold',
-                          ),
-                        ),
-                      ),
+                    BlocBuilder<UpdateLogBookPerawatCubit, UpdateLogBookPerawatState>(
+                      builder: (context, state) {
+                        return SynergySubmitButton(
+                          label: "Perbarui Log Book",
+                          isLoading: state is UpdateLogBookPerawatLoading,
+                          onPressed: submit,
+                        );
+                      },
                     ),
                   ],
                 ),

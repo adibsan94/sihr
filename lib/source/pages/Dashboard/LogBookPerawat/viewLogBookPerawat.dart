@@ -8,12 +8,21 @@ class LogBookPerawatScreen extends StatefulWidget {
 }
 
 class _LogBookPerawatScreenState extends State<LogBookPerawatScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
   int _selectedFilter = -1; // -1: Semua, 0: Pending, 1: Verified, 2: Rejected
+  DateTimeRange? _selectedDateRange;
 
   @override
   void initState() {
     super.initState();
     BlocProvider.of<GetLogBookPerawatCubit>(context).getLogBookPerawat(context);
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   Future<void> _refresh() async {
@@ -87,10 +96,17 @@ class _LogBookPerawatScreenState extends State<LogBookPerawatScreen> {
                   final verifiedCount = allList.where((e) => e.status == 1).length;
                   final rejectedCount = allList.where((e) => e.status == 2).length;
 
+                  final q = _searchQuery.trim().toLowerCase();
                   final filteredList = allList.where((e) {
-                    if (_selectedFilter == 0) return e.status == 0;
-                    if (_selectedFilter == 1) return e.status == 1;
-                    if (_selectedFilter == 2) return e.status == 2;
+                    if (_selectedFilter == 0 && e.status != 0) return false;
+                    if (_selectedFilter == 1 && e.status != 1) return false;
+                    if (_selectedFilter == 2 && e.status != 2) return false;
+                    if (!synergyIsWithinDateRange(e.tanggal, _selectedDateRange)) return false;
+                    if (q.isNotEmpty) {
+                      final nama = (e.mlogbook?.namaLog ?? '').toLowerCase();
+                      final ket = (e.keterangan ?? '').toLowerCase();
+                      return nama.contains(q) || ket.contains(q);
+                    }
                     return true;
                   }).toList();
 
@@ -110,6 +126,23 @@ class _LogBookPerawatScreenState extends State<LogBookPerawatScreen> {
                           ],
                         ),
                         const SizedBox(height: 14),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: SynergySearchField(
+                                controller: _searchController,
+                                hintText: "Cari nama log book atau keterangan...",
+                                onChanged: (val) => setState(() => _searchQuery = val),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            SynergyDateRangePill(
+                              selectedRange: _selectedDateRange,
+                              onChanged: (range) => setState(() => _selectedDateRange = range),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
                         SingleChildScrollView(
                           scrollDirection: Axis.horizontal,
                           child: Row(

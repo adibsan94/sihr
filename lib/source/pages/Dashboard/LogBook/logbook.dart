@@ -8,6 +8,10 @@ class LogBookScreen extends StatefulWidget {
 }
 
 class _LogBookScreenState extends State<LogBookScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
+  DateTimeRange? _selectedDateRange;
+
   void showUpload(link) async {
     if (!await launchUrl(Uri.parse("$link"))) {
       throw Exception('Could not launch $link');
@@ -18,6 +22,12 @@ class _LogBookScreenState extends State<LogBookScreen> {
   void initState() {
     super.initState();
     BlocProvider.of<GetLogBookCubit>(context).getLogBook(context);
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   Future<void> _refresh() async {
@@ -87,7 +97,17 @@ class _LogBookScreenState extends State<LogBookScreen> {
 
                   var data = (state as GetLogBookLoaded).model;
                   var idPegawai = (state).idPegawai;
-                  final list = data!.dataLogBook!.where((e) => e.idPegawai == idPegawai).toList();
+                  final allList = data!.dataLogBook!.where((e) => e.idPegawai == idPegawai).toList();
+                  final q = _searchQuery.trim().toLowerCase();
+                  final list = allList.where((e) {
+                    if (!synergyIsWithinDateRange(e.tanggal, _selectedDateRange)) return false;
+                    if (q.isNotEmpty) {
+                      final nama = (e.namaLog ?? '').toLowerCase();
+                      final ket = (e.keterangan ?? '').toLowerCase();
+                      return nama.contains(q) || ket.contains(q);
+                    }
+                    return true;
+                  }).toList();
 
                   return RefreshIndicator(
                     color: synergyPurple,
@@ -133,7 +153,7 @@ class _LogBookScreenState extends State<LogBookScreen> {
                                   ),
                                   const SizedBox(height: 10),
                                   Text(
-                                    "${list.length} Catatan",
+                                    "${allList.length} Catatan",
                                     style: const TextStyle(
                                       fontFamily: 'JakartaSansBold',
                                       fontSize: 22,
@@ -153,6 +173,23 @@ class _LogBookScreenState extends State<LogBookScreen> {
                               ),
                             ],
                           ),
+                        ),
+                        const SizedBox(height: 14),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: SynergySearchField(
+                                controller: _searchController,
+                                hintText: "Cari nama log book atau keterangan...",
+                                onChanged: (val) => setState(() => _searchQuery = val),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            SynergyDateRangePill(
+                              selectedRange: _selectedDateRange,
+                              onChanged: (range) => setState(() => _selectedDateRange = range),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 16),
                         if (list.isEmpty)

@@ -8,12 +8,21 @@ class LemburScreen extends StatefulWidget {
 }
 
 class _LemburScreenState extends State<LemburScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
   int _selectedFilter = -1; // -1: Semua, 0: Pending, 1: Disetujui, 2: Ditolak
+  DateTimeRange? _selectedDateRange;
 
   @override
   void initState() {
     super.initState();
     BlocProvider.of<GetLemburCubit>(context).getLembur(context);
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   Future<void> _refresh() async {
@@ -95,10 +104,19 @@ class _LemburScreenState extends State<LemburScreen> {
                   final approvedCount = allLembur.where((e) => e.status == 1 || e.status == 3).length;
                   final rejectedCount = allLembur.where((e) => e.status == 2).length;
 
+                  final q = _searchQuery.trim().toLowerCase();
                   final filteredList = allLembur.where((e) {
-                    if (_selectedFilter == 0) return e.status == 0;
-                    if (_selectedFilter == 1) return e.status == 1 || e.status == 3;
-                    if (_selectedFilter == 2) return e.status == 2;
+                    if (_selectedFilter == 0 && e.status != 0) return false;
+                    if (_selectedFilter == 1 && e.status != 1 && e.status != 3) return false;
+                    if (_selectedFilter == 2 && e.status != 2) return false;
+                    if (!synergyIsWithinDateRange(e.tanggal, _selectedDateRange)) return false;
+                    if (q.isNotEmpty) {
+                      final kat = (e.kategori ?? '').toLowerCase();
+                      final jenis = (e.jenis ?? '').toLowerCase();
+                      final ket = (e.keterangan ?? '').toLowerCase();
+                      final fb = (e.feedback ?? '').toLowerCase();
+                      return kat.contains(q) || jenis.contains(q) || ket.contains(q) || fb.contains(q);
+                    }
                     return true;
                   }).toList();
 
@@ -118,6 +136,23 @@ class _LemburScreenState extends State<LemburScreen> {
                           ],
                         ),
                         const SizedBox(height: 14),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: SynergySearchField(
+                                controller: _searchController,
+                                hintText: "Cari kategori, jenis, atau keterangan...",
+                                onChanged: (val) => setState(() => _searchQuery = val),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            SynergyDateRangePill(
+                              selectedRange: _selectedDateRange,
+                              onChanged: (range) => setState(() => _selectedDateRange = range),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
                         SingleChildScrollView(
                           scrollDirection: Axis.horizontal,
                           child: Row(

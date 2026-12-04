@@ -8,12 +8,22 @@ class ApprovalScreen extends StatefulWidget {
 }
 
 class _ApprovalScreenState extends State<ApprovalScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
+  DateTimeRange? _selectedDateRange;
+
   @override
   void initState() {
     super.initState();
     BlocProvider.of<GetCutiCubit>(context).getCutiKepalaBagian(context);
     BlocProvider.of<GetIzinCubit>(context).getizinKepalaBagian(context);
     BlocProvider.of<GetLemburCubit>(context).getLemburKepalaBagian(context);
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   Future<void> _refreshCuti() async {
@@ -138,6 +148,17 @@ class _ApprovalScreenState extends State<ApprovalScreen> {
         final pending = list.where((e) => e.status == 0).length;
         final approved = list.where((e) => e.status == 1 || e.status == 3).length;
         final rejected = list.where((e) => e.status == 2).length;
+        final q = _searchQuery.trim().toLowerCase();
+        final filtered = list.where((e) {
+          if (!synergyIsWithinDateRange(e.tglMulai, _selectedDateRange)) return false;
+          if (q.isNotEmpty) {
+            final nama = (e.pegawai?.nama ?? '').toLowerCase();
+            final jenis = (e.jenisCuti?.namaCuti ?? '').toLowerCase();
+            final ket = (e.keterangan ?? '').toLowerCase();
+            return nama.contains(q) || jenis.contains(q) || ket.contains(q);
+          }
+          return true;
+        }).toList();
 
         return RefreshIndicator(
           color: synergyPurple,
@@ -152,8 +173,32 @@ class _ApprovalScreenState extends State<ApprovalScreen> {
                 approved: approved,
                 rejected: rejected,
               ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: SynergySearchField(
+                      controller: _searchController,
+                      hintText: "Cari nama pegawai atau keterangan...",
+                      onChanged: (val) => setState(() => _searchQuery = val),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  SynergyDateRangePill(
+                    selectedRange: _selectedDateRange,
+                    onChanged: (range) => setState(() => _selectedDateRange = range),
+                  ),
+                ],
+              ),
               const SizedBox(height: 16),
-              ...list.map((a) {
+              if (filtered.isEmpty)
+                const SynergyEmptyState(
+                  icon: Icons.search_off_rounded,
+                  title: "Data tidak ditemukan",
+                  subtitle: "Coba gunakan kata kunci pencarian yang lain",
+                )
+              else
+                ...filtered.map((a) {
                 final String tglMulai = a.tglMulai != null ? formatDate(a.tglMulai!) : "-";
                 final String tglSelesai = a.tglSelesai != null ? formatDate(a.tglSelesai!) : "-";
                 final String tglAcc = a.tglAcc != null ? formatDate(a.tglAcc!) : "-";
@@ -229,6 +274,16 @@ class _ApprovalScreenState extends State<ApprovalScreen> {
         final pending = list.where((e) => e.status == 0).length;
         final approved = list.where((e) => e.status == 1 || e.status == 3).length;
         final rejected = list.where((e) => e.status == 2).length;
+        final q = _searchQuery.trim().toLowerCase();
+        final filtered = list.where((e) {
+          if (!synergyIsWithinDateRange(e.tanggal, _selectedDateRange)) return false;
+          if (q.isNotEmpty) {
+            final nama = (e.pegawai?.nama ?? '').toLowerCase();
+            final ket = (e.keterangan ?? '').toLowerCase();
+            return nama.contains(q) || ket.contains(q);
+          }
+          return true;
+        }).toList();
 
         return RefreshIndicator(
           color: synergyPurple,
@@ -243,8 +298,32 @@ class _ApprovalScreenState extends State<ApprovalScreen> {
                 approved: approved,
                 rejected: rejected,
               ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: SynergySearchField(
+                      controller: _searchController,
+                      hintText: "Cari nama pegawai atau keterangan...",
+                      onChanged: (val) => setState(() => _searchQuery = val),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  SynergyDateRangePill(
+                    selectedRange: _selectedDateRange,
+                    onChanged: (range) => setState(() => _selectedDateRange = range),
+                  ),
+                ],
+              ),
               const SizedBox(height: 16),
-              ...list.map((a) {
+              if (filtered.isEmpty)
+                const SynergyEmptyState(
+                  icon: Icons.search_off_rounded,
+                  title: "Data tidak ditemukan",
+                  subtitle: "Coba gunakan kata kunci pencarian yang lain",
+                )
+              else
+                ...filtered.map((a) {
                 final String tglPengajuan = a.tanggal != null ? formatDate(a.tanggal!) : "-";
                 final String tglAcc = a.tglAcc != null ? formatDate(a.tglAcc!) : "-";
                 final String jam = "${a.jamMulai ?? '-'} - ${a.jamSelesai ?? '-'}";
@@ -320,6 +399,17 @@ class _ApprovalScreenState extends State<ApprovalScreen> {
         final pending = list.where((e) => e.status == 0).length;
         final approved = list.where((e) => e.status == 1 || e.status == 3).length;
         final rejected = list.where((e) => e.status == 2).length;
+        final q = _searchQuery.trim().toLowerCase();
+        final filtered = list.where((e) {
+          if (!synergyIsWithinDateRange(e.tanggal, _selectedDateRange)) return false;
+          if (q.isNotEmpty) {
+            final nama = (e.pegawai?.nama ?? '').toLowerCase();
+            final alasan = (e.alasan ?? '').toLowerCase();
+            final ket = (e.keterangan ?? '').toLowerCase();
+            return nama.contains(q) || alasan.contains(q) || ket.contains(q);
+          }
+          return true;
+        }).toList();
 
         return RefreshIndicator(
           color: synergyPurple,
@@ -334,8 +424,32 @@ class _ApprovalScreenState extends State<ApprovalScreen> {
                 approved: approved,
                 rejected: rejected,
               ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: SynergySearchField(
+                      controller: _searchController,
+                      hintText: "Cari nama pegawai, alasan, atau keterangan...",
+                      onChanged: (val) => setState(() => _searchQuery = val),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  SynergyDateRangePill(
+                    selectedRange: _selectedDateRange,
+                    onChanged: (range) => setState(() => _selectedDateRange = range),
+                  ),
+                ],
+              ),
               const SizedBox(height: 16),
-              ...list.map((a) {
+              if (filtered.isEmpty)
+                const SynergyEmptyState(
+                  icon: Icons.search_off_rounded,
+                  title: "Data tidak ditemukan",
+                  subtitle: "Coba gunakan kata kunci pencarian yang lain",
+                )
+              else
+                ...filtered.map((a) {
                 final String tglPengajuan = a.tanggal != null ? formatDate(a.tanggal!) : "-";
                 final String tglAcc = a.tglAcc != null ? formatDate(a.tglAcc!) : "-";
                 final String alasan = (a.alasan != null && a.alasan.toString().isNotEmpty && a.alasan.toString() != "null") ? "${a.alasan}" : "-";

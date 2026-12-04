@@ -225,26 +225,14 @@ class _CreateLogBookScreenState extends State<CreateLogBookScreen> {
                       },
                     ),
                     const SizedBox(height: 24),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 52,
-                      child: ElevatedButton(
-                        onPressed: submit,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: hijau,
-                          foregroundColor: Colors.white,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                        ),
-                        child: const Text(
-                          "Simpan Log Book",
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontFamily: 'JakartaSansBold',
-                          ),
-                        ),
-                      ),
+                    BlocBuilder<CreateLogBookCubit, CreateLogBookState>(
+                      builder: (context, state) {
+                        return SynergySubmitButton(
+                          label: "Simpan Log Book",
+                          isLoading: state is CreateLogBookLoading,
+                          onPressed: submit,
+                        );
+                      },
                     ),
                   ],
                 ),

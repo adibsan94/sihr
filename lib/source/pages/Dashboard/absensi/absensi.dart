@@ -468,25 +468,39 @@ class _AbsensiScreenState extends State<AbsensiScreen> {
                           SizedBox(
                             width: double.infinity,
                             height: 50,
-                            child: ElevatedButton.icon(
-                              onPressed: () {
-                                proses(latitude, longitude);
+                            child: BlocBuilder<PostAbsensiCubit, PostAbsensiState>(
+                              builder: (context, postState) {
+                                final isLoading = postState is PostAbsensiLoading;
+                                return ElevatedButton.icon(
+                                  onPressed: isLoading
+                                      ? null
+                                      : () {
+                                          proses(latitude, longitude);
+                                        },
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: hijau,
+                                    disabledBackgroundColor: hijau.withValues(alpha: 0.6),
+                                    foregroundColor: Colors.white,
+                                    elevation: 0,
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                                  ),
+                                  icon: isLoading
+                                      ? const SizedBox(
+                                          width: 18,
+                                          height: 18,
+                                          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                                        )
+                                      : const Icon(Icons.fingerprint_rounded, size: 20),
+                                  label: const Text(
+                                    "PROSES ABSENSI",
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 15,
+                                      fontFamily: 'JakartaSansBold',
+                                    ),
+                                  ),
+                                );
                               },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: hijau,
-                                foregroundColor: Colors.white,
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                              ),
-                              icon: const Icon(Icons.fingerprint_rounded, size: 20),
-                              label: const Text(
-                                "PROSES ABSENSI",
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 15,
-                                  fontFamily: 'JakartaSansBold',
-                                ),
-                              ),
                             ),
                           ),
                         ],

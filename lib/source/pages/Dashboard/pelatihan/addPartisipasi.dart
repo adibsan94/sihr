@@ -17,6 +17,7 @@ class _AddPartisipasiPelatihanScreenState extends State<AddPartisipasiPelatihanS
   XFile? gambar;
   void pickImage() async {
     selectPhoto(source: ImageSource.camera).then((value) {
+      if (value == null || !mounted) return;
       setState(() {
         gambar = value;
       });
@@ -308,29 +309,16 @@ class _AddPartisipasiPelatihanScreenState extends State<AddPartisipasiPelatihanS
                             ),
                           ),
                           const SizedBox(height: 14),
-                          SizedBox(
-                            width: double.infinity,
-                            height: 50,
-                            child: ElevatedButton.icon(
-                              onPressed: () {
-                                proses(latitude, longitude);
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: hijau,
-                                foregroundColor: Colors.white,
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                              ),
-                              icon: const Icon(Icons.check_circle_outline_rounded, size: 20),
-                              label: const Text(
-                                "PROSES PARTISIPASI",
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 15,
-                                  fontFamily: 'JakartaSansBold',
-                                ),
-                              ),
-                            ),
+                          BlocBuilder<AbsenPelatihanCubit, AbsenPelatihanState>(
+                            builder: (context, absenState) {
+                              return SynergySubmitButton(
+                                label: "PROSES PARTISIPASI",
+                                icon: Icons.check_circle_outline_rounded,
+                                height: 50,
+                                isLoading: absenState is AbsenPelatihanLoading,
+                                onPressed: () => proses(latitude, longitude),
+                              );
+                            },
                           ),
                         ],
                       ),

@@ -8,10 +8,20 @@ class PelatihanScreen extends StatefulWidget {
 }
 
 class _PelatihanScreenState extends State<PelatihanScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
+  DateTimeRange? _selectedDateRange;
+
   @override
   void initState() {
     super.initState();
     BlocProvider.of<PelatihanCubit>(context).getPelatihan(context);
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   Future<void> _refresh() async {
@@ -95,6 +105,17 @@ class _PelatihanScreenState extends State<PelatihanScreen> {
 
             final mengikutiCount = list.where((e) => e.status == "Mengikuti").length;
             final lainnyaCount = list.length - mengikutiCount;
+            final q = _searchQuery.trim().toLowerCase();
+            final filteredList = list.where((e) {
+              if (!synergyIsWithinDateRange(e.pelatihan?.tanggalMulai, _selectedDateRange)) return false;
+              if (q.isNotEmpty) {
+                final nama = (e.pelatihan?.namaPelatihan ?? '').toLowerCase();
+                final penyelenggara = (e.pelatihan?.penyelenggara ?? '').toLowerCase();
+                final tempat = (e.pelatihan?.tempat ?? '').toLowerCase();
+                return nama.contains(q) || penyelenggara.contains(q) || tempat.contains(q);
+              }
+              return true;
+            }).toList();
 
             return RefreshIndicator(
               color: synergyPurple,
@@ -111,8 +132,32 @@ class _PelatihanScreenState extends State<PelatihanScreen> {
                       SynergySummaryMetric(label: "LAINNYA", value: "$lainnyaCount", color: synergyBlue),
                     ],
                   ),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: SynergySearchField(
+                          controller: _searchController,
+                          hintText: "Cari nama, tempat, atau penyelenggara...",
+                          onChanged: (val) => setState(() => _searchQuery = val),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      SynergyDateRangePill(
+                        selectedRange: _selectedDateRange,
+                        onChanged: (range) => setState(() => _selectedDateRange = range),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 16),
-                  ...list.map(
+                  if (filteredList.isEmpty)
+                    const SynergyEmptyState(
+                      icon: Icons.search_off_rounded,
+                      title: "Pelatihan tidak ditemukan",
+                      subtitle: "Coba gunakan kata kunci pencarian yang lain",
+                    )
+                  else
+                    ...filteredList.map(
                     (a) => _PelatihanCard(
                       item: a,
                       onCheckIn: () {

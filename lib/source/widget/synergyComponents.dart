@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:sihr/source/env/env.dart';
 
 /// Shared input decoration matching the Synergy HR green identity.
@@ -432,13 +433,15 @@ class SynergyInfoRow extends StatelessWidget {
 class SynergyBottomActionBar extends StatelessWidget {
   final String label;
   final IconData icon;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
+  final bool isLoading;
 
   const SynergyBottomActionBar({
     super.key,
     required this.label,
     required this.icon,
     required this.onPressed,
+    this.isLoading = false,
   });
 
   @override
@@ -453,14 +456,21 @@ class SynergyBottomActionBar extends StatelessWidget {
         width: double.infinity,
         height: 50,
         child: ElevatedButton.icon(
-          onPressed: onPressed,
+          onPressed: isLoading ? null : onPressed,
           style: ElevatedButton.styleFrom(
             backgroundColor: hijau,
+            disabledBackgroundColor: hijau.withValues(alpha: 0.6),
             foregroundColor: Colors.white,
             elevation: 0,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           ),
-          icon: Icon(icon, size: 22),
+          icon: isLoading
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                )
+              : Icon(icon, size: 22),
           label: Text(
             label,
             style: const TextStyle(
@@ -468,6 +478,439 @@ class SynergyBottomActionBar extends StatelessWidget {
               fontSize: 15,
               color: Colors.white,
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Clean rounded search input field for list & tab screens.
+class SynergySearchField extends StatelessWidget {
+  final TextEditingController controller;
+  final String hintText;
+  final ValueChanged<String> onChanged;
+  final VoidCallback? onClear;
+
+  const SynergySearchField({
+    super.key,
+    required this.controller,
+    required this.hintText,
+    required this.onChanged,
+    this.onClear,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      controller: controller,
+      onChanged: onChanged,
+      style: const TextStyle(
+        fontFamily: 'JakartaSansMedium',
+        fontSize: 14,
+        color: synergyTextPrimary,
+      ),
+      decoration: InputDecoration(
+        hintText: hintText,
+        hintStyle: const TextStyle(
+          fontFamily: 'JakartaSansMedium',
+          fontSize: 13.5,
+          color: synergyTextMuted,
+        ),
+        filled: true,
+        fillColor: Colors.white,
+        prefixIcon: const Icon(Icons.search_rounded, size: 20, color: synergyTextMuted),
+        suffixIcon: controller.text.isNotEmpty
+            ? IconButton(
+                onPressed: () {
+                  controller.clear();
+                  onChanged('');
+                  onClear?.call();
+                },
+                icon: const Icon(Icons.close_rounded, size: 18, color: synergyTextMuted),
+              )
+            : null,
+        contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: synergyBorder),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: synergyBorder),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: hijau, width: 1.5),
+        ),
+      ),
+    );
+  }
+}
+
+/// Full-width primary submit button with built-in loading state to prevent double-taps.
+class SynergySubmitButton extends StatelessWidget {
+  final String label;
+  final bool isLoading;
+  final VoidCallback onPressed;
+  final IconData? icon;
+  final double height;
+
+  const SynergySubmitButton({
+    super.key,
+    required this.label,
+    required this.isLoading,
+    required this.onPressed,
+    this.icon,
+    this.height = 52,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget child = isLoading
+        ? const SizedBox(
+            width: 22,
+            height: 22,
+            child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
+          )
+        : icon != null
+            ? Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 20),
+                  const SizedBox(width: 8),
+                  Text(
+                    label,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontFamily: 'JakartaSansBold',
+                    ),
+                  ),
+                ],
+              )
+            : Text(
+                label,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontFamily: 'JakartaSansBold',
+                ),
+              );
+
+    return SizedBox(
+      width: double.infinity,
+      height: height,
+      child: ElevatedButton(
+        onPressed: isLoading ? null : onPressed,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: hijau,
+          disabledBackgroundColor: hijau.withValues(alpha: 0.6),
+          foregroundColor: Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        ),
+        child: child,
+      ),
+    );
+  }
+}
+
+/// Checks whether [date] falls inside [range] (inclusive by calendar day).
+bool synergyIsWithinDateRange(DateTime? date, DateTimeRange? range) {
+  if (range == null) return true;
+  if (date == null) return false;
+  final d = DateTime(date.year, date.month, date.day);
+  final start = DateTime(range.start.year, range.start.month, range.start.day);
+  final end = DateTime(range.end.year, range.end.month, range.end.day);
+  return !d.isBefore(start) && !d.isAfter(end);
+}
+
+/// Pill button that opens a Synergy-themed date range picker and supports clearing.
+class SynergyDateRangePill extends StatelessWidget {
+  final DateTimeRange? selectedRange;
+  final ValueChanged<DateTimeRange?> onChanged;
+
+  const SynergyDateRangePill({
+    super.key,
+    required this.selectedRange,
+    required this.onChanged,
+  });
+
+  Future<void> _pickRange(BuildContext context) async {
+    final now = DateTime.now();
+    DateTime? tempStart = selectedRange?.start;
+    DateTime? tempEnd = selectedRange?.end;
+
+    final DateTimeRange? picked = await showDialog<DateTimeRange>(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            Future<void> pickStart() async {
+              final d = await showDatePicker(
+                context: context,
+                initialDate: tempStart ?? now,
+                firstDate: DateTime(now.year - 3),
+                lastDate: DateTime(now.year + 2),
+                builder: (context, child) => Theme(
+                  data: Theme.of(context).copyWith(
+                    colorScheme: const ColorScheme.light(
+                      primary: hijau,
+                      onPrimary: Colors.white,
+                      surface: Colors.white,
+                      onSurface: synergyTextPrimary,
+                    ),
+                  ),
+                  child: child!,
+                ),
+              );
+              if (d != null) {
+                setDialogState(() {
+                  tempStart = d;
+                  if (tempEnd != null && tempEnd!.isBefore(d)) {
+                    tempEnd = d;
+                  }
+                });
+              }
+            }
+
+            Future<void> pickEnd() async {
+              final minDate = tempStart ?? DateTime(now.year - 3);
+              final initial = (tempEnd != null && !tempEnd!.isBefore(minDate)) ? tempEnd! : minDate;
+              final d = await showDatePicker(
+                context: context,
+                initialDate: initial,
+                firstDate: minDate,
+                lastDate: DateTime(now.year + 2),
+                builder: (context, child) => Theme(
+                  data: Theme.of(context).copyWith(
+                    colorScheme: const ColorScheme.light(
+                      primary: hijau,
+                      onPrimary: Colors.white,
+                      surface: Colors.white,
+                      onSurface: synergyTextPrimary,
+                    ),
+                  ),
+                  child: child!,
+                ),
+              );
+              if (d != null) {
+                setDialogState(() {
+                  tempEnd = d;
+                  tempStart ??= d;
+                });
+              }
+            }
+
+            final bool canConfirm = tempStart != null && tempEnd != null;
+
+            return Dialog(
+              backgroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      "Select range",
+                      style: TextStyle(
+                        fontFamily: 'JakartaSansMedium',
+                        fontSize: 12,
+                        color: synergyTextMuted,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    const Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          "Date Range",
+                          style: TextStyle(
+                            fontFamily: 'JakartaSansBold',
+                            fontSize: 22,
+                            color: synergyTextPrimary,
+                          ),
+                        ),
+                        Icon(Icons.calendar_today_rounded, size: 22, color: synergyPurple),
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _DateBoxField(
+                            label: "Start Date",
+                            value: tempStart != null ? DateFormat('dd/MM/yyyy').format(tempStart!) : null,
+                            onTap: pickStart,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _DateBoxField(
+                            label: "End Date",
+                            value: tempEnd != null ? DateFormat('dd/MM/yyyy').format(tempEnd!) : null,
+                            onTap: pickEnd,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        if (tempStart != null || tempEnd != null) ...[
+                          TextButton(
+                            onPressed: () {
+                              setDialogState(() {
+                                tempStart = null;
+                                tempEnd = null;
+                              });
+                            },
+                            child: const Text(
+                              "Reset",
+                              style: TextStyle(fontFamily: 'JakartaSansSemiBold', color: synergyRed),
+                            ),
+                          ),
+                          const Spacer(),
+                        ],
+                        TextButton(
+                          onPressed: () => Navigator.of(dialogContext).pop(),
+                          child: const Text(
+                            "Cancel",
+                            style: TextStyle(fontFamily: 'JakartaSansSemiBold', color: synergyTextMuted),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        ElevatedButton(
+                          onPressed: canConfirm
+                              ? () => Navigator.of(dialogContext).pop(
+                                    DateTimeRange(start: tempStart!, end: tempEnd!),
+                                  )
+                              : null,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: hijau,
+                            disabledBackgroundColor: hijau.withValues(alpha: 0.35),
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          ),
+                          child: const Text(
+                            "OK",
+                            style: TextStyle(fontFamily: 'JakartaSansBold'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+    if (picked != null) {
+      onChanged(picked);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bool hasRange = selectedRange != null;
+    final String label = hasRange
+        ? "${DateFormat('dd MMM').format(selectedRange!.start)} - ${DateFormat('dd MMM yy').format(selectedRange!.end)}"
+        : "Tanggal";
+
+    return InkWell(
+      onTap: () => _pickRange(context),
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        height: 48,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          color: hasRange ? synergyPurpleLight : Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: hasRange ? hijau : synergyBorder),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.date_range_rounded,
+              size: 18,
+              color: hasRange ? hijau : synergyTextMuted,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(
+                fontFamily: hasRange ? 'JakartaSansBold' : 'JakartaSansSemiBold',
+                fontSize: 12.5,
+                color: hasRange ? hijau : synergyTextPrimary,
+              ),
+            ),
+            if (hasRange) ...[
+              const SizedBox(width: 6),
+              GestureDetector(
+                onTap: () => onChanged(null),
+                child: const Icon(Icons.close_rounded, size: 16, color: hijau),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DateBoxField extends StatelessWidget {
+  final String label;
+  final String? value;
+  final VoidCallback onTap;
+
+  const _DateBoxField({
+    required this.label,
+    required this.value,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final bool hasValue = value != null;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: InputDecorator(
+        decoration: InputDecoration(
+          labelText: label,
+          labelStyle: TextStyle(
+            fontFamily: 'JakartaSansSemiBold',
+            fontSize: 12,
+            color: hasValue ? hijau : synergyTextMuted,
+          ),
+          filled: true,
+          fillColor: synergyBg,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(color: hasValue ? hijau : synergyBorder),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(color: hasValue ? hijau : synergyBorder, width: hasValue ? 1.5 : 1),
+          ),
+        ),
+        child: Text(
+          value ?? "Pilih tanggal",
+          style: TextStyle(
+            fontFamily: hasValue ? 'JakartaSansSemiBold' : 'JakartaSansMedium',
+            fontSize: 13,
+            color: hasValue ? synergyTextPrimary : synergyTextMuted,
           ),
         ),
       ),

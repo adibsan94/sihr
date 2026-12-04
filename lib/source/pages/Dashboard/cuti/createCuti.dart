@@ -332,22 +332,34 @@ class _CreateCutiScreenState extends State<CreateCutiScreen> {
                     SizedBox(
                       width: double.infinity,
                       height: 52,
-                      child: ElevatedButton(
-                        onPressed: submit,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: hijau,
-                          foregroundColor: Colors.white,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                        ),
-                        child: const Text(
-                          "Kirim Pengajuan",
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontFamily: 'JakartaSansBold',
-                          ),
-                        ),
+                      child: BlocBuilder<CreateCutiCubit, CreateCutiState>(
+                        builder: (context, state) {
+                          final isLoading = state is CreateCutiLoading;
+                          return ElevatedButton(
+                            onPressed: isLoading ? null : submit,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: hijau,
+                              disabledBackgroundColor: hijau.withValues(alpha: 0.6),
+                              foregroundColor: Colors.white,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                            ),
+                            child: isLoading
+                                ? const SizedBox(
+                                    width: 22,
+                                    height: 22,
+                                    child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
+                                  )
+                                : const Text(
+                                    "Kirim Pengajuan",
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 16,
+                                      fontFamily: 'JakartaSansBold',
+                                    ),
+                                  ),
+                          );
+                        },
                       ),
                     ),
                   ],

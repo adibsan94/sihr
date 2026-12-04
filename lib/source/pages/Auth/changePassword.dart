@@ -210,26 +210,14 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                       },
                     ),
                     const SizedBox(height: 24),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 52,
-                      child: ElevatedButton(
-                        onPressed: changePassword,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: hijau,
-                          foregroundColor: Colors.white,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                        ),
-                        child: const Text(
-                          "Simpan Password",
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontFamily: 'JakartaSansBold',
-                          ),
-                        ),
-                      ),
+                    BlocBuilder<ChangePasswordCubit, ChangePasswordState>(
+                      builder: (context, state) {
+                        return SynergySubmitButton(
+                          label: "Simpan Password",
+                          isLoading: state is ChangePasswordLoading,
+                          onPressed: changePassword,
+                        );
+                      },
                     ),
                   ],
                 ),

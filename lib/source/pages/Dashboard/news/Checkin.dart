@@ -18,6 +18,10 @@ class _CheckInNewsScreenState extends State<CheckInNewsScreen> {
         BlocProvider.of<UpdatePengumumanPesertaCubit>(context).updateResumePengumumanPeserta(context, idNews, controllerResume.text);
       }
     } else {
+      if (gambar == null) {
+        MyDialog.dialogAlert(context, "Silakan ambil foto terlebih dahulu.");
+        return;
+      }
       BlocProvider.of<UpdatePengumumanPesertaCubit>(context).updateCheckInPengumumanPeserta(context, idNews, gambar);
     }
   }
@@ -243,26 +247,14 @@ class _CheckInNewsScreenState extends State<CheckInNewsScreen> {
                         ],
                       ),
                     const SizedBox(height: 24),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 52,
-                      child: ElevatedButton(
-                        onPressed: submit,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: hijau,
-                          foregroundColor: Colors.white,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                        ),
-                        child: const Text(
-                          "Simpan",
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontFamily: 'JakartaSansBold',
-                          ),
-                        ),
-                      ),
+                    BlocBuilder<UpdatePengumumanPesertaCubit, UpdatePengumumanPesertaState>(
+                      builder: (context, state) {
+                        return SynergySubmitButton(
+                          label: "Simpan",
+                          isLoading: state is UpdatePengumumanPesertaLoading,
+                          onPressed: submit,
+                        );
+                      },
                     ),
                   ],
                 ),

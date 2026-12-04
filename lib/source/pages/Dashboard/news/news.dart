@@ -8,6 +8,15 @@ class NewsScreen extends StatefulWidget {
 }
 
 class _NewsScreenState extends State<NewsScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
+  DateTimeRange? _selectedDateRange;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
   Future<void> _refreshUmum() async {
     BlocProvider.of<GetPengumumanCubit>(context).getPengumuman(context);
     await Future.delayed(const Duration(milliseconds: 600));
@@ -140,86 +149,121 @@ class _NewsScreenState extends State<NewsScreen> {
             Icons.campaign_rounded,
           );
         }
+        final q = _searchQuery.trim().toLowerCase();
+        final filtered = datafilter.where((e) {
+          if (!synergyIsWithinDateRange(e.tanggal, _selectedDateRange)) return false;
+          if (q.isNotEmpty) {
+            final judul = (e.namaPengumuman ?? '').toLowerCase();
+            final isi = (e.isi ?? '').toLowerCase();
+            return judul.contains(q) || isi.contains(q);
+          }
+          return true;
+        }).toList();
+
         return RefreshIndicator(
           color: synergyPurple,
           onRefresh: _refreshUmum,
-          child: ListView.builder(
+          child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
-            itemCount: datafilter.length,
-            itemBuilder: (context, index) {
-              var a = datafilter[index];
-              return Container(
-                margin: const EdgeInsets.only(bottom: 12),
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: synergyBorder),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF111126).withValues(alpha: 0.04),
-                      blurRadius: 14,
-                      offset: const Offset(0, 6),
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: SynergySearchField(
+                      controller: _searchController,
+                      hintText: "Cari judul atau isi berita...",
+                      onChanged: (val) => setState(() => _searchQuery = val),
                     ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: synergyPurpleLight,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: const Icon(Icons.campaign_rounded, size: 20, color: synergyPurple),
+                  ),
+                  const SizedBox(width: 8),
+                  SynergyDateRangePill(
+                    selectedRange: _selectedDateRange,
+                    onChanged: (range) => setState(() => _selectedDateRange = range),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              if (filtered.isEmpty)
+                const SynergyEmptyState(
+                  icon: Icons.search_off_rounded,
+                  title: "Berita tidak ditemukan",
+                  subtitle: "Coba gunakan kata kunci pencarian yang lain",
+                )
+              else
+                ...filtered.map((a) {
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: synergyBorder),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF111126).withValues(alpha: 0.04),
+                          blurRadius: 14,
+                          offset: const Offset(0, 6),
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                a.namaPengumuman ?? "-",
-                                style: const TextStyle(
-                                  fontFamily: 'JakartaSansBold',
-                                  fontSize: 15,
-                                  color: synergyTextPrimary,
-                                ),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: synergyPurpleLight,
+                                borderRadius: BorderRadius.circular(12),
                               ),
-                              const SizedBox(height: 2),
-                              Text(
-                                formatDate(a.tanggal),
-                                style: const TextStyle(
-                                  fontFamily: 'JakartaSansMedium',
-                                  fontSize: 12,
-                                  color: synergyTextMuted,
-                                ),
+                              child: const Icon(Icons.campaign_rounded, size: 20, color: synergyPurple),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    a.namaPengumuman ?? "-",
+                                    style: const TextStyle(
+                                      fontFamily: 'JakartaSansBold',
+                                      fontSize: 15,
+                                      color: synergyTextPrimary,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    formatDate(a.tanggal),
+                                    style: const TextStyle(
+                                      fontFamily: 'JakartaSansMedium',
+                                      fontSize: 12,
+                                      color: synergyTextMuted,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ],
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        const Divider(height: 1, color: synergyBorder),
+                        const SizedBox(height: 10),
+                        Text(
+                          a.isi ?? "-",
+                          style: const TextStyle(
+                            fontFamily: 'JakartaSansMedium',
+                            fontSize: 13,
+                            height: 1.45,
+                            color: synergyTextPrimary,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
-                    const Divider(height: 1, color: synergyBorder),
-                    const SizedBox(height: 10),
-                    Text(
-                      a.isi ?? "-",
-                      style: const TextStyle(
-                        fontFamily: 'JakartaSansMedium',
-                        fontSize: 13,
-                        height: 1.45,
-                        color: synergyTextPrimary,
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
+                  );
+                }),
+            ],
           ),
         );
       },
@@ -328,15 +372,49 @@ class _NewsScreenState extends State<NewsScreen> {
           );
         }
 
+        final q = _searchQuery.trim().toLowerCase();
+        final filtered = list.where((e) {
+          if (!synergyIsWithinDateRange(e.pengumuman?.tanggal, _selectedDateRange)) return false;
+          if (q.isNotEmpty) {
+            final judul = (e.pengumuman?.namaPengumuman ?? '').toLowerCase();
+            final isi = (e.pengumuman?.isi ?? '').toLowerCase();
+            return judul.contains(q) || isi.contains(q);
+          }
+          return true;
+        }).toList();
+
         return RefreshIndicator(
           color: synergyPurple,
           onRefresh: _refreshKhusus,
-          child: ListView.builder(
+          child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
-            itemCount: list.length,
-            itemBuilder: (context, index) {
-              var a = list[index];
-              final bool hasCheckedIn = (a.cekin ?? "").isNotEmpty;
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: SynergySearchField(
+                      controller: _searchController,
+                      hintText: "Cari judul atau isi agenda khusus...",
+                      onChanged: (val) => setState(() => _searchQuery = val),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  SynergyDateRangePill(
+                    selectedRange: _selectedDateRange,
+                    onChanged: (range) => setState(() => _selectedDateRange = range),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              if (filtered.isEmpty)
+                const SynergyEmptyState(
+                  icon: Icons.search_off_rounded,
+                  title: "Agenda tidak ditemukan",
+                  subtitle: "Coba gunakan kata kunci pencarian yang lain",
+                )
+              else
+                ...filtered.map((a) {
+                  final bool hasCheckedIn = (a.cekin ?? "").isNotEmpty;
               return Container(
                 margin: const EdgeInsets.only(bottom: 12),
                 padding: const EdgeInsets.all(16),
@@ -508,7 +586,8 @@ class _NewsScreenState extends State<NewsScreen> {
                   ],
                 ),
               );
-            },
+            }),
+            ],
           ),
         );
       },
